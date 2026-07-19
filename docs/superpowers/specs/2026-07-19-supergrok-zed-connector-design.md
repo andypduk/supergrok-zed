@@ -1,7 +1,7 @@
 # SuperGrok Zed Connector — Design Spec
 
 **Date:** 2026-07-19  
-**Status:** Approved (design dialogue); pending user review of this document  
+**Status:** Implemented  
 **Project root:** `/Users/andy/Development/supergrok-zed`
 
 ## 1. Purpose
