@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -16,6 +17,9 @@ from supergrok_zed.config import (
     load_settings,
 )
 from supergrok_zed.logging_setup import configure_logging
+
+# Matches python, python3, python3.12, python3.12.1, etc.
+_PYTHON_INTERPRETER_RE = re.compile(r"^python3?(\.\d+)*$")
 
 DEFAULT_CONFIG_TOML = """# SuperGrok Zed Connector
 host = "127.0.0.1"
@@ -65,47 +69,43 @@ def _plist_path() -> Path:
 
 
 def _resolve_executable() -> str:
-    # Prefer the installed console script path
+    # Prefer the installed console script when present on PATH.
     which = shutil.which("supergrok-zed")
     if which:
         return which
     return sys.executable
 
 
-def install_launchagent() -> None:
-    env_file = default_env_file_path()
-    if not env_file.is_file():
-        print(
-            f"Missing {env_file}. Create it with:\n  XAI_API_KEY=your_key\nthen chmod 600 {env_file}",
-            file=sys.stderr,
+def _is_python_interpreter(path: str) -> bool:
+    """True for python/python3/python3.12-style basenames (not console scripts)."""
+    name = Path(path).name
+    if name.startswith("python"):
+        return True
+    return bool(_PYTHON_INTERPRETER_RE.match(name))
+
+
+def _launchagent_bash_command(exe: str, env_file: Path) -> str:
+    """Shell command for LaunchAgent ProgramArguments bash -lc."""
+    if _is_python_interpreter(exe):
+        # Module form works for versioned interpreters (python3.12, etc.).
+        return (
+            f'set -a; source "{env_file}"; set +a; '
+            f'exec "{sys.executable}" -m supergrok_zed.cli serve'
         )
-        sys.exit(1)
+    return f'set -a; source "{env_file}"; set +a; exec "{exe}" serve'
 
-    logs = Path.home() / "Library" / "Logs" / "supergrok-zed"
-    logs.mkdir(parents=True, exist_ok=True)
 
-    exe = _resolve_executable()
-    if exe.endswith("python") or exe.endswith("python3"):
-        # module form
-        program_args = f"""
+def _render_launchagent_plist(exe: str, env_file: Path, logs: Path) -> str:
+    bash_cmd = _launchagent_bash_command(exe, env_file)
+    program_args = f"""
     <key>ProgramArguments</key>
     <array>
       <string>/bin/bash</string>
       <string>-lc</string>
-      <string>set -a; source "{env_file}"; set +a; exec "{sys.executable}" -m supergrok_zed.cli serve</string>
+      <string>{bash_cmd}</string>
     </array>
 """
-    else:
-        program_args = f"""
-    <key>ProgramArguments</key>
-    <array>
-      <string>/bin/bash</string>
-      <string>-lc</string>
-      <string>set -a; source "{env_file}"; set +a; exec "{exe}" serve</string>
-    </array>
-"""
-
-    plist = f"""<?xml version="1.0" encoding="UTF-8"?>
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
@@ -123,6 +123,22 @@ def install_launchagent() -> None:
 </dict>
 </plist>
 """
+
+
+def install_launchagent() -> None:
+    env_file = default_env_file_path()
+    if not env_file.is_file():
+        print(
+            f"Missing {env_file}. Create it with:\n  XAI_API_KEY=your_key\nthen chmod 600 {env_file}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    logs = Path.home() / "Library" / "Logs" / "supergrok-zed"
+    logs.mkdir(parents=True, exist_ok=True)
+
+    exe = _resolve_executable()
+    plist = _render_launchagent_plist(exe, env_file, logs)
     dest = _plist_path()
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.exists():

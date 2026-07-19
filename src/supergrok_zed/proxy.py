@@ -79,17 +79,20 @@ async def proxy_chat_completions(settings: Settings, body: dict[str, Any]) -> Re
                             async for chunk in upstream.aiter_raw():
                                 yield chunk
                         finally:
-                            await upstream.aclose()
-                            await client.aclose()
-                            latency_ms = int((time.perf_counter() - started) * 1000)
-                            log.info(
-                                "event=chat_completion method=POST path=/v1/chat/completions "
-                                "model_in=%s model_out=%s status=%s latency_ms=%s stream=true",
-                                model_in or "(default)",
-                                model_out,
-                                upstream.status_code,
-                                latency_ms,
-                            )
+                            # Always close client even if upstream.aclose raises.
+                            try:
+                                await upstream.aclose()
+                            finally:
+                                await client.aclose()
+                                latency_ms = int((time.perf_counter() - started) * 1000)
+                                log.info(
+                                    "event=chat_completion method=POST path=/v1/chat/completions "
+                                    "model_in=%s model_out=%s status=%s latency_ms=%s stream=true",
+                                    model_in or "(default)",
+                                    model_out,
+                                    upstream.status_code,
+                                    latency_ms,
+                                )
 
                     stream_handed_off = True
                     return StreamingResponse(
