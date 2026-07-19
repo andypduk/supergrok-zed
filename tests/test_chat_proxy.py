@@ -103,3 +103,58 @@ async def test_invalid_json_body(app_settings):
             headers={"content-type": "application/json"},
         )
     assert r.status_code == 400
+
+
+@respx.mock
+async def test_chat_stream(app_settings):
+    sse = (
+        b'data: {"id":"1","choices":[{"delta":{"content":"he"}}]}\n\n'
+        b'data: {"id":"1","choices":[{"delta":{"content":"llo"}}]}\n\n'
+        b"data: [DONE]\n\n"
+    )
+    respx.post("https://api.x.ai/v1/chat/completions").mock(
+        return_value=httpx.Response(
+            200,
+            content=sse,
+            headers={"content-type": "text/event-stream"},
+        )
+    )
+    app = create_app(app_settings)
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        async with client.stream(
+            "POST",
+            "/v1/chat/completions",
+            json={
+                "model": "supergrok",
+                "messages": [{"role": "user", "content": "hi"}],
+                "stream": True,
+            },
+        ) as r:
+            assert r.status_code == 200
+            body = await r.aread()
+    assert b"he" in body
+    assert b"[DONE]" in body
+
+
+@respx.mock
+async def test_retry_429_then_success(app_settings):
+    app_settings.max_retries = 2
+    route = respx.post("https://api.x.ai/v1/chat/completions")
+    route.side_effect = [
+        httpx.Response(429, json={"error": {"message": "rate limit"}}),
+        httpx.Response(
+            200,
+            json={"id": "ok", "choices": [{"message": {"role": "assistant", "content": "done"}}]},
+        ),
+    ]
+    app = create_app(app_settings)
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        r = await client.post(
+            "/v1/chat/completions",
+            json={"model": "supergrok", "messages": [{"role": "user", "content": "hi"}]},
+        )
+    assert r.status_code == 200
+    assert r.json()["choices"][0]["message"]["content"] == "done"
+    assert route.call_count == 2
