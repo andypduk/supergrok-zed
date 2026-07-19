@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.supergrok.zed.connector</string>
+    <key>ProgramArguments</key>
+    <array>
+      <string>/bin/bash</string>
+      <string>-lc</string>
+      <string>set -a; source "$HOME/.config/supergrok-zed/env"; set +a; exec SUPERGROK_ZED_BIN serve</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>HOME_LIBRARY_LOGS/supergrok-zed/stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>HOME_LIBRARY_LOGS/supergrok-zed/stderr.log</string>
+</dict>
+</plist>
