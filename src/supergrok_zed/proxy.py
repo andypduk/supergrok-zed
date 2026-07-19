@@ -59,7 +59,11 @@ async def proxy_chat_completions(settings: Settings, body: dict[str, Any]) -> Re
     total_attempts = 1 + max(0, settings.max_retries)
     last_exc: Exception | None = None
 
-    async with httpx.AsyncClient(timeout=timeout) as client:
+    # Keep AsyncClient open until the StreamingResponse body is fully consumed.
+    # Closing in `async with` before ASGI drains the generator breaks multi-chunk SSE.
+    client = httpx.AsyncClient(timeout=timeout)
+    stream_handed_off = False
+    try:
         for attempt in range(total_attempts):
             try:
                 if stream:
@@ -76,6 +80,7 @@ async def proxy_chat_completions(settings: Settings, body: dict[str, Any]) -> Re
                                 yield chunk
                         finally:
                             await upstream.aclose()
+                            await client.aclose()
                             latency_ms = int((time.perf_counter() - started) * 1000)
                             log.info(
                                 "event=chat_completion method=POST path=/v1/chat/completions "
@@ -86,13 +91,14 @@ async def proxy_chat_completions(settings: Settings, body: dict[str, Any]) -> Re
                                 latency_ms,
                             )
 
+                    stream_handed_off = True
                     return StreamingResponse(
                         byte_iter(),
                         status_code=upstream.status_code,
                         media_type=upstream.headers.get("content-type", "text/event-stream"),
                     )
 
-                # non-stream
+                # non-stream: body is fully read into memory before return
                 upstream = await client.post(url, json=forward, headers=headers)
                 if upstream.status_code in RETRYABLE_STATUS and attempt + 1 < total_attempts:
                     await _backoff_sleep(attempt)
@@ -127,6 +133,9 @@ async def proxy_chat_completions(settings: Settings, body: dict[str, Any]) -> Re
                 if attempt + 1 >= total_attempts:
                     break
                 await _backoff_sleep(attempt)
+    finally:
+        if not stream_handed_off:
+            await client.aclose()
 
     log.error(
         "event=chat_completion_failed model_in=%s model_out=%s error=%s",

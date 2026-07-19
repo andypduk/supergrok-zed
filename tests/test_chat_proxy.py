@@ -1,3 +1,4 @@
+import asyncio
 import json
 
 import httpx
@@ -135,6 +136,87 @@ async def test_chat_stream(app_settings):
             body = await r.aread()
     assert b"he" in body
     assert b"[DONE]" in body
+
+
+async def test_stream_client_stays_open_for_delayed_chunks(app_settings, monkeypatch):
+    """Multi-chunk delayed upstream stream fails if AsyncClient closes before body drain.
+
+    Buffered respx content= mocks hide early client close; this transport yields
+    chunks over time and asserts aiter runs only while the client is still open.
+    """
+    chunks = [
+        b'data: {"id":"1","choices":[{"delta":{"content":"he"}}]}\n\n',
+        b'data: {"id":"1","choices":[{"delta":{"content":"llo"}}]}\n\n',
+        b"data: [DONE]\n\n",
+    ]
+    events: list[str] = []
+
+    class DelayedStream(httpx.AsyncByteStream):
+        def __init__(self, parts: list[bytes]):
+            self._parts = parts
+
+        async def __aiter__(self):
+            for i, part in enumerate(self._parts):
+                events.append(f"yield_{i}")
+                yield part
+                if i + 1 < len(self._parts):
+                    await asyncio.sleep(0.05)
+
+        async def aclose(self) -> None:
+            events.append("stream_aclose")
+
+    class DelayedTransport(httpx.AsyncBaseTransport):
+        async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+            return httpx.Response(
+                200,
+                headers={"content-type": "text/event-stream"},
+                stream=DelayedStream(chunks),
+            )
+
+    real_init = httpx.AsyncClient.__init__
+
+    def proxy_client_init(self, *args, **kwargs):
+        # Inject delayed multi-chunk transport for the proxy upstream client only
+        # (test harness uses ASGITransport against the FastAPI app).
+        if not isinstance(kwargs.get("transport"), ASGITransport):
+            kwargs["transport"] = DelayedTransport()
+        real_init(self, *args, **kwargs)
+
+    real_aclose = httpx.AsyncClient.aclose
+
+    async def tracking_aclose(self):
+        events.append("client_aclose")
+        return await real_aclose(self)
+
+    monkeypatch.setattr(httpx.AsyncClient, "__init__", proxy_client_init)
+    monkeypatch.setattr(httpx.AsyncClient, "aclose", tracking_aclose)
+
+    app = create_app(app_settings)
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        async with client.stream(
+            "POST",
+            "/v1/chat/completions",
+            json={
+                "model": "supergrok",
+                "messages": [{"role": "user", "content": "hi"}],
+                "stream": True,
+            },
+        ) as r:
+            assert r.status_code == 200
+            body = await r.aread()
+
+    assert b"he" in body
+    assert b"llo" in body
+    assert b"[DONE]" in body
+    # All upstream chunks must be yielded before the upstream client is closed
+    yield_idxs = [i for i, e in enumerate(events) if e.startswith("yield_")]
+    aclose_idxs = [i for i, e in enumerate(events) if e == "client_aclose"]
+    assert yield_idxs, f"expected chunk yields, events={events}"
+    assert aclose_idxs, f"expected client aclose, events={events}"
+    assert max(yield_idxs) < min(aclose_idxs), (
+        f"client closed before stream finished: events={events}"
+    )
 
 
 @respx.mock
