@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from supergrok_zed.config import Settings, load_settings
+from supergrok_zed.models import list_models
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -14,5 +15,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/v1/models")
+    async def v1_models() -> dict:
+        return list_models(settings)
 
     return app
