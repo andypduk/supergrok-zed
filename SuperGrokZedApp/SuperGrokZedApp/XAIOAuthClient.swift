@@ -1,7 +1,7 @@
 import AppKit
 import CryptoKit
+import Darwin
 import Foundation
-import Network
 
 /// Browser OAuth 2.0 PKCE against xAI (`auth.x.ai`), loopback callback on 127.0.0.1:56121.
 /// Uses the public Hermes/Grok CLI client id accepted by xAI for SuperGrok / X Premium.
@@ -18,6 +18,7 @@ enum XAIOAuthClient {
         case timeout
         case stateMismatch
         case portInUse
+        case listenerFailed(String)
         case tokenExchangeFailed(String)
         case missingCode
         case invalidResponse
@@ -29,6 +30,8 @@ enum XAIOAuthClient {
             case .stateMismatch: return "OAuth state mismatch. Try signing in again."
             case .portInUse:
                 return "Port 56121 is in use. Close the other app using it, then try again."
+            case .listenerFailed(let detail):
+                return "Could not start sign-in listener: \(detail)"
             case .tokenExchangeFailed(let detail):
                 return "Token exchange failed: \(detail)"
             case .missingCode: return "No authorization code received."
@@ -43,10 +46,9 @@ enum XAIOAuthClient {
         let challenge = codeChallengeS256(verifier)
         let state = randomURLSafe(n: 32)
 
-        let listener = try makeListener()
-        let callbackTask = Task { () -> (code: String, state: String) in
-            try await waitForCallback(listener: listener, timeout: timeout)
-        }
+        let server = try LoopbackCallbackServer(port: callbackPort)
+        // Bind + listen before opening the browser so the redirect cannot race.
+        try server.startListening()
 
         var comps = URLComponents(url: authorizeURL, resolvingAgainstBaseURL: false)!
         comps.queryItems = [
@@ -61,23 +63,22 @@ enum XAIOAuthClient {
             URLQueryItem(name: "referrer", value: "supergrok-zed"),
         ]
         guard let authURL = comps.url else {
-            callbackTask.cancel()
-            listener.cancel()
+            server.stop()
             throw OAuthError.invalidResponse
         }
 
-        await MainActor.run {
+        _ = await MainActor.run {
             NSWorkspace.shared.open(authURL)
         }
 
         let result: (code: String, state: String)
         do {
-            result = try await callbackTask.value
+            result = try await server.acceptOAuthCallback(timeout: timeout)
         } catch {
-            listener.cancel()
+            server.stop()
             throw error
         }
-        listener.cancel()
+        server.stop()
 
         guard result.state == state else {
             throw OAuthError.stateMismatch
@@ -95,13 +96,13 @@ enum XAIOAuthClient {
         var request = URLRequest(url: tokenURL)
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-        let body = formEncode([
-            "grant_type": "authorization_code",
-            "code": code,
-            "redirect_uri": redirectURI,
-            "client_id": clientID,
-            "code_verifier": verifier,
-        ])
+        let body = [
+            "grant_type=authorization_code",
+            "code=\(formValue(code))",
+            "redirect_uri=\(formValue(redirectURI))",
+            "client_id=\(formValue(clientID))",
+            "code_verifier=\(formValue(verifier))",
+        ].joined(separator: "&")
         request.httpBody = Data(body.utf8)
 
         let (data, response) = try await URLSession.shared.data(for: request)
@@ -110,7 +111,7 @@ enum XAIOAuthClient {
         }
         guard (200 ..< 300).contains(http.statusCode) else {
             let detail = String(data: data, encoding: .utf8) ?? "HTTP \(http.statusCode)"
-            throw OAuthError.tokenExchangeFailed(detail.prefix(200).description)
+            throw OAuthError.tokenExchangeFailed(String(detail.prefix(200)))
         }
         guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let access = json["access_token"] as? String,
@@ -129,112 +130,37 @@ enum XAIOAuthClient {
         )
     }
 
-    // MARK: - Loopback server
+    // MARK: - PKCE helpers
 
-    private static func makeListener() throws -> NWListener {
-        let params = NWParameters.tcp
-        params.allowLocalEndpointReuse = true
-        do {
-            let listener = try NWListener(using: params, on: NWEndpoint.Port(rawValue: callbackPort)!)
-            return listener
-        } catch {
-            throw OAuthError.portInUse
-        }
+    static func randomURLSafe(n: Int) -> String {
+        var bytes = [UInt8](repeating: 0, count: n)
+        _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
+        return Data(bytes).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
     }
 
-    private static func waitForCallback(
-        listener: NWListener,
-        timeout: TimeInterval
-    ) async throws -> (code: String, state: String) {
-        try await withCheckedThrowingContinuation { (cont: CheckedContinuation<(String, String), Error>) in
-            let box = CallbackBox(continuation: cont)
-            listener.newConnectionHandler = { connection in
-                connection.start(queue: .global(qos: .userInitiated))
-                receiveHTTP(connection: connection) { result in
-                    box.complete(result)
-                }
-            }
-            listener.stateUpdateHandler = { state in
-                switch state {
-                case .failed(let err):
-                    box.complete(.failure(err))
-                case .waiting:
-                    // Port may be unavailable
-                    break
-                default:
-                    break
-                }
-            }
-            listener.start(queue: .global(qos: .userInitiated))
-
-            DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
-                box.complete(.failure(OAuthError.timeout))
-            }
-        }
+    static func codeChallengeS256(_ verifier: String) -> String {
+        let digest = SHA256.hash(data: Data(verifier.utf8))
+        return Data(digest).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
     }
 
-    private static func receiveHTTP(
-        connection: NWConnection,
-        completion: @escaping (Result<(String, String), Error>) -> Void
-    ) {
-        connection.receive(minimumIncompleteLength: 1, maximumLength: 65536) { data, _, _, error in
-            if let error {
-                completion(.failure(error))
-                connection.cancel()
-                return
-            }
-            guard let data, let request = String(data: data, encoding: .utf8) else {
-                completion(.failure(OAuthError.invalidResponse))
-                connection.cancel()
-                return
-            }
-
-            let htmlOK = """
-            HTTP/1.1 200 OK\r
-            Content-Type: text/html; charset=utf-8\r
-            Connection: close\r
-            \r
-            <!DOCTYPE html><html><body style="font-family:system-ui;padding:2rem">
-            <h1>Signed in</h1>
-            <p>You can close this window and return to SuperGrok for Zed.</p>
-            </body></html>
-            """
-            let htmlErr = """
-            HTTP/1.1 400 Bad Request\r
-            Content-Type: text/html; charset=utf-8\r
-            Connection: close\r
-            \r
-            <!DOCTYPE html><html><body style="font-family:system-ui;padding:2rem">
-            <h1>Sign-in failed</h1>
-            <p>Close this window and try again in SuperGrok for Zed.</p>
-            </body></html>
-            """
-
-            if let parsed = parseCallbackRequest(request) {
-                let resp = Data(htmlOK.utf8)
-                connection.send(content: resp, completion: .contentProcessed { _ in
-                    connection.cancel()
-                    completion(.success(parsed))
-                })
-            } else {
-                let resp = Data(htmlErr.utf8)
-                connection.send(content: resp, completion: .contentProcessed { _ in
-                    connection.cancel()
-                    completion(.failure(OAuthError.missingCode))
-                })
-            }
-        }
+    private static func formValue(_ value: String) -> String {
+        var allowed = CharacterSet.alphanumerics
+        allowed.insert(charactersIn: "-._~")
+        return value.addingPercentEncoding(withAllowedCharacters: allowed) ?? value
     }
 
-    private static func parseCallbackRequest(_ request: String) -> (code: String, state: String)? {
-        // First line: GET /callback?code=...&state=... HTTP/1.1
-        let first = request.split(separator: "\r\n", maxSplits: 1).first
-            ?? request.split(separator: "\n", maxSplits: 1).first
-        guard let first else { return nil }
+    static func parseCallbackRequest(_ request: String) -> (code: String, state: String)? {
+        let first = request.split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
         let parts = first.split(separator: " ")
         guard parts.count >= 2 else { return nil }
         let path = String(parts[1])
-        guard let q = path.firstIndex(of: "?") else { return nil }
+        guard path.contains("/callback"), let q = path.firstIndex(of: "?") else { return nil }
         let query = String(path[path.index(after: q)...])
         var code: String?
         var state: String?
@@ -246,54 +172,219 @@ enum XAIOAuthClient {
             if key == "code" { code = val }
             if key == "state" { state = val }
         }
-        guard let code, let state else { return nil }
+        guard let code, !code.isEmpty, let state, !state.isEmpty else { return nil }
         return (code, state)
-    }
-
-    // MARK: - PKCE helpers
-
-    private static func randomURLSafe(n: Int) -> String {
-        var bytes = [UInt8](repeating: 0, count: n)
-        _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
-        return Data(bytes).base64EncodedString()
-            .replacingOccurrences(of: "+", with: "-")
-            .replacingOccurrences(of: "/", with: "_")
-            .replacingOccurrences(of: "=", with: "")
-    }
-
-    private static func codeChallengeS256(_ verifier: String) -> String {
-        let digest = SHA256.hash(data: Data(verifier.utf8))
-        return Data(digest).base64EncodedString()
-            .replacingOccurrences(of: "+", with: "-")
-            .replacingOccurrences(of: "/", with: "_")
-            .replacingOccurrences(of: "=", with: "")
-    }
-
-    private static func formEncode(_ fields: [String: String]) -> String {
-        fields.map { key, value in
-            let k = key.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? key
-            let v = value.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? value
-            return "\(k)=\(v)"
-        }.joined(separator: "&")
     }
 }
 
-/// Ensures the OAuth callback continuation is resumed at most once.
-private final class CallbackBox: @unchecked Sendable {
-    private let lock = NSLock()
-    private var continuation: CheckedContinuation<(String, String), Error>?
-    private var finished = false
+// MARK: - POSIX loopback HTTP (reliable for OAuth redirects)
 
-    init(continuation: CheckedContinuation<(String, String), Error>) {
-        self.continuation = continuation
+/// Binds `127.0.0.1:<port>` with BSD sockets and serves one OAuth redirect.
+final class LoopbackCallbackServer: @unchecked Sendable {
+    private let port: UInt16
+    private var serverFD: Int32 = -1
+    private let queue = DispatchQueue(label: "com.andypduk.supergrok-zed.oauth-loopback")
+
+    init(port: UInt16) throws {
+        self.port = port
     }
 
-    func complete(_ result: Result<(String, String), Error>) {
-        lock.lock()
-        defer { lock.unlock() }
-        guard !finished, let cont = continuation else { return }
-        finished = true
-        continuation = nil
-        cont.resume(with: result)
+    deinit {
+        stop()
+    }
+
+    func startListening() throws {
+        let fd = socket(AF_INET, SOCK_STREAM, 0)
+        guard fd >= 0 else {
+            throw XAIOAuthClient.OAuthError.listenerFailed("socket() failed: \(errno)")
+        }
+
+        var yes: Int32 = 1
+        setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &yes, socklen_t(MemoryLayout.size(ofValue: yes)))
+        // SO_REUSEPORT helps if a previous instance is in TIME_WAIT
+        setsockopt(fd, SOL_SOCKET, SO_REUSEPORT, &yes, socklen_t(MemoryLayout.size(ofValue: yes)))
+
+        var addr = sockaddr_in()
+        addr.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        addr.sin_family = sa_family_t(AF_INET)
+        addr.sin_port = port.bigEndian
+        addr.sin_addr.s_addr = inet_addr("127.0.0.1")
+
+        let bindResult = withUnsafePointer(to: &addr) { ptr in
+            ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) { sockPtr in
+                bind(fd, sockPtr, socklen_t(MemoryLayout<sockaddr_in>.size))
+            }
+        }
+        if bindResult != 0 {
+            let err = errno
+            close(fd)
+            if err == EADDRINUSE {
+                throw XAIOAuthClient.OAuthError.portInUse
+            }
+            throw XAIOAuthClient.OAuthError.listenerFailed("bind() failed: \(err)")
+        }
+
+        if listen(fd, 16) != 0 {
+            let err = errno
+            close(fd)
+            throw XAIOAuthClient.OAuthError.listenerFailed("listen() failed: \(err)")
+        }
+
+        // Non-blocking accept loop via select/timeout in acceptOAuthCallback
+        serverFD = fd
+    }
+
+    func stop() {
+        if serverFD >= 0 {
+            close(serverFD)
+            serverFD = -1
+        }
+    }
+
+    func acceptOAuthCallback(timeout: TimeInterval) async throws -> (code: String, state: String) {
+        let fd = serverFD
+        guard fd >= 0 else {
+            throw XAIOAuthClient.OAuthError.listenerFailed("Server not listening")
+        }
+
+        return try await withCheckedThrowingContinuation { cont in
+            queue.async {
+                let deadline = Date().addingTimeInterval(timeout)
+                do {
+                    let result = try Self.acceptLoop(serverFD: fd, deadline: deadline)
+                    cont.resume(returning: result)
+                } catch {
+                    cont.resume(throwing: error)
+                }
+            }
+        }
+    }
+
+    private static func acceptLoop(
+        serverFD: Int32,
+        deadline: Date
+    ) throws -> (code: String, state: String) {
+        while Date() < deadline {
+            var timeout = timeval(tv_sec: 0, tv_usec: 200_000) // 200ms
+            var readSet = fd_set()
+            fdZero(&readSet)
+            fdSet(serverFD, set: &readSet)
+            let nfds = serverFD + 1
+            let sel = withUnsafeMutablePointer(to: &readSet) { readPtr in
+                select(nfds, readPtr, nil, nil, &timeout)
+            }
+            if sel < 0 {
+                if errno == EINTR { continue }
+                throw XAIOAuthClient.OAuthError.listenerFailed("select() failed: \(errno)")
+            }
+            if sel == 0 {
+                continue // timeout slice
+            }
+
+            var clientAddr = sockaddr_in()
+            var clientLen = socklen_t(MemoryLayout<sockaddr_in>.size)
+            let clientFD = withUnsafeMutablePointer(to: &clientAddr) { addrPtr in
+                addrPtr.withMemoryRebound(to: sockaddr.self, capacity: 1) { sockPtr in
+                    accept(serverFD, sockPtr, &clientLen)
+                }
+            }
+            if clientFD < 0 {
+                if errno == EINTR || errno == EAGAIN { continue }
+                continue
+            }
+
+            defer { close(clientFD) }
+
+            // Read request (with short per-connection deadline)
+            var buffer = Data()
+            let connDeadline = Date().addingTimeInterval(5)
+            while Date() < connDeadline {
+                var chunk = [UInt8](repeating: 0, count: 4096)
+                let n = recv(clientFD, &chunk, chunk.count, 0)
+                if n > 0 {
+                    buffer.append(contentsOf: chunk.prefix(n))
+                    if let s = String(data: buffer, encoding: .utf8),
+                       s.contains("\r\n\r\n") || s.contains("\n\n")
+                    {
+                        break
+                    }
+                    if buffer.count > 64 * 1024 { break }
+                } else if n == 0 {
+                    break
+                } else {
+                    if errno == EINTR { continue }
+                    break
+                }
+            }
+
+            guard let request = String(data: buffer, encoding: .utf8) else {
+                sendHTTP(clientFD: clientFD, status: 400, body: "Bad request")
+                continue
+            }
+
+            if let parsed = XAIOAuthClient.parseCallbackRequest(request) {
+                let body = """
+                <!DOCTYPE html>
+                <html><head><meta charset="utf-8"><title>Signed in</title></head>
+                <body style="font-family:-apple-system,system-ui,sans-serif;padding:2rem;max-width:32rem">
+                <h1>Signed in</h1>
+                <p>You can close this window and return to <strong>SuperGrok for Zed</strong>.</p>
+                </body></html>
+                """
+                sendHTTP(clientFD: clientFD, status: 200, body: body)
+                // Small delay so the browser finishes reading before we close the listener.
+                Thread.sleep(forTimeInterval: 0.05)
+                return parsed
+            }
+
+            // Not the OAuth callback (favicon, etc.) — keep accepting.
+            sendHTTP(clientFD: clientFD, status: 404, body: "Not found")
+        }
+
+        throw XAIOAuthClient.OAuthError.timeout
+    }
+
+    private static func sendHTTP(clientFD: Int32, status: Int, body: String) {
+        let reason = status == 200 ? "OK" : (status == 404 ? "Not Found" : "Error")
+        let bodyData = Data(body.utf8)
+        let header = """
+        HTTP/1.1 \(status) \(reason)\r
+        Content-Type: text/html; charset=utf-8\r
+        Content-Length: \(bodyData.count)\r
+        Connection: close\r
+        Cache-Control: no-store\r
+        \r
+
+        """
+        var payload = Data(header.utf8)
+        payload.append(bodyData)
+        payload.withUnsafeBytes { raw in
+            guard let base = raw.baseAddress else { return }
+            var sent = 0
+            let total = payload.count
+            while sent < total {
+                let n = send(clientFD, base.advanced(by: sent), total - sent, 0)
+                if n <= 0 { break }
+                sent += n
+            }
+        }
+    }
+}
+
+// MARK: - fd_set helpers (Darwin)
+
+private func fdZero(_ set: inout fd_set) {
+    withUnsafeMutableBytes(of: &set) { buffer in
+        buffer.initializeMemory(as: UInt8.self, repeating: 0)
+    }
+}
+
+private func fdSet(_ fd: Int32, set: inout fd_set) {
+    let intOffset = Int(fd) / 32
+    let bitOffset = Int(fd) % 32
+    withUnsafeMutableBytes(of: &set.fds_bits) { buffer in
+        let ints = buffer.bindMemory(to: Int32.self)
+        guard intOffset < ints.count else { return }
+        ints[intOffset] |= (1 << bitOffset)
     }
 }
