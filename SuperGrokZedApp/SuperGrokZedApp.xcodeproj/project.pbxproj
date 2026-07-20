@@ -1,0 +1,413 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		3061A47874D725425A0B2A8E /* ServiceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E6B4197BBE88D25120A9239 /* ServiceStore.swift */; };
+		3835FE07800A9FE821C0CC8B /* ServiceStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21C06BEE23F7ED3D17F9FA5C /* ServiceStatus.swift */; };
+		3D1F0366C4AAB0E0863C62E3 /* PlaceholderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EFD32E37EAC7226A58253C4 /* PlaceholderTests.swift */; };
+		8F933C9E53CADAB1B07FB391 /* AppActivationPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F1819015C1B31313CFD4737 /* AppActivationPolicy.swift */; };
+		B1563D01580224B340AA74F3 /* PopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDA7A14DEC9BE8E72FE09357 /* PopoverView.swift */; };
+		E96CA5A129ABBF0AD02A6110 /* SuperGrokZedApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C07BAC976117B6BCBFD82B /* SuperGrokZedApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A8ACA251CE4444AA75A9A82E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 437DEB0E918E69006D58F668 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 542F4B11FD7E0EE5F7C395BB;
+			remoteInfo = SuperGrokZedApp;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0EFD32E37EAC7226A58253C4 /* PlaceholderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceholderTests.swift; sourceTree = "<group>"; };
+		160DF660BC833F490A93A645 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		1E6B4197BBE88D25120A9239 /* ServiceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceStore.swift; sourceTree = "<group>"; };
+		21C06BEE23F7ED3D17F9FA5C /* ServiceStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceStatus.swift; sourceTree = "<group>"; };
+		25C07BAC976117B6BCBFD82B /* SuperGrokZedApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuperGrokZedApp.swift; sourceTree = "<group>"; };
+		2FE9664C9EB81DDA55867B46 /* SuperGrokZedAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SuperGrokZedAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3F1819015C1B31313CFD4737 /* AppActivationPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppActivationPolicy.swift; sourceTree = "<group>"; };
+		64719023593C157771FDA19B /* SuperGrokZedApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SuperGrokZedApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DDA7A14DEC9BE8E72FE09357 /* PopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopoverView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		5E437D78DDB27422481553C9 = {
+			isa = PBXGroup;
+			children = (
+				CDB1E24E06096356BA1FEE76 /* SuperGrokZedApp */,
+				785E9B9E59116308BC13F8C5 /* SuperGrokZedAppTests */,
+				ADBFF7CB438126B956E4DE0A /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		785E9B9E59116308BC13F8C5 /* SuperGrokZedAppTests */ = {
+			isa = PBXGroup;
+			children = (
+				0EFD32E37EAC7226A58253C4 /* PlaceholderTests.swift */,
+			);
+			path = SuperGrokZedAppTests;
+			sourceTree = "<group>";
+		};
+		ADBFF7CB438126B956E4DE0A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				64719023593C157771FDA19B /* SuperGrokZedApp.app */,
+				2FE9664C9EB81DDA55867B46 /* SuperGrokZedAppTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		CDB1E24E06096356BA1FEE76 /* SuperGrokZedApp */ = {
+			isa = PBXGroup;
+			children = (
+				3F1819015C1B31313CFD4737 /* AppActivationPolicy.swift */,
+				160DF660BC833F490A93A645 /* Info.plist */,
+				DDA7A14DEC9BE8E72FE09357 /* PopoverView.swift */,
+				21C06BEE23F7ED3D17F9FA5C /* ServiceStatus.swift */,
+				1E6B4197BBE88D25120A9239 /* ServiceStore.swift */,
+				25C07BAC976117B6BCBFD82B /* SuperGrokZedApp.swift */,
+			);
+			path = SuperGrokZedApp;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		542F4B11FD7E0EE5F7C395BB /* SuperGrokZedApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6311A2F3EEAC750497AA61CE /* Build configuration list for PBXNativeTarget "SuperGrokZedApp" */;
+			buildPhases = (
+				4D228AA1DF62204B324705BE /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SuperGrokZedApp;
+			packageProductDependencies = (
+			);
+			productName = SuperGrokZedApp;
+			productReference = 64719023593C157771FDA19B /* SuperGrokZedApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+		829971E47D527E6A5EBF5E45 /* SuperGrokZedAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 54034A1553FC692920982118 /* Build configuration list for PBXNativeTarget "SuperGrokZedAppTests" */;
+			buildPhases = (
+				CD2DE285FE30A226422ED593 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5E14E8E33AB4D7B5944B4E17 /* PBXTargetDependency */,
+			);
+			name = SuperGrokZedAppTests;
+			packageProductDependencies = (
+			);
+			productName = SuperGrokZedAppTests;
+			productReference = 2FE9664C9EB81DDA55867B46 /* SuperGrokZedAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		437DEB0E918E69006D58F668 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					542F4B11FD7E0EE5F7C395BB = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					829971E47D527E6A5EBF5E45 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = FE6864DD290EAA606BF4EAA5 /* Build configuration list for PBXProject "SuperGrokZedApp" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 5E437D78DDB27422481553C9;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = ADBFF7CB438126B956E4DE0A /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				542F4B11FD7E0EE5F7C395BB /* SuperGrokZedApp */,
+				829971E47D527E6A5EBF5E45 /* SuperGrokZedAppTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4D228AA1DF62204B324705BE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8F933C9E53CADAB1B07FB391 /* AppActivationPolicy.swift in Sources */,
+				B1563D01580224B340AA74F3 /* PopoverView.swift in Sources */,
+				3835FE07800A9FE821C0CC8B /* ServiceStatus.swift in Sources */,
+				3061A47874D725425A0B2A8E /* ServiceStore.swift in Sources */,
+				E96CA5A129ABBF0AD02A6110 /* SuperGrokZedApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD2DE285FE30A226422ED593 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3D1F0366C4AAB0E0863C62E3 /* PlaceholderTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		5E14E8E33AB4D7B5944B4E17 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 542F4B11FD7E0EE5F7C395BB /* SuperGrokZedApp */;
+			targetProxy = A8ACA251CE4444AA75A9A82E /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		020E323ACEDEA939C400CEFF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		428B09CD70FF380C0AEDE9DC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		5A9DDB0C3CC2BFFBC7F8456B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.andypduk.supergrok-zed.tests";
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SuperGrok for Zed.app/Contents/MacOS/SuperGrok for Zed";
+			};
+			name = Release;
+		};
+		7E1D5C3D33B530DB3B1E4974 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SuperGrokZedApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.andypduk.supergrok-zed";
+				PRODUCT_MODULE_NAME = SuperGrokZedApp;
+				PRODUCT_NAME = "SuperGrok for Zed";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		BFB0602ADCA008CA009FF3DA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SuperGrokZedApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.andypduk.supergrok-zed";
+				PRODUCT_MODULE_NAME = SuperGrokZedApp;
+				PRODUCT_NAME = "SuperGrok for Zed";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		FB3026D96660BF9F04756B05 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.andypduk.supergrok-zed.tests";
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SuperGrok for Zed.app/Contents/MacOS/SuperGrok for Zed";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		54034A1553FC692920982118 /* Build configuration list for PBXNativeTarget "SuperGrokZedAppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FB3026D96660BF9F04756B05 /* Debug */,
+				5A9DDB0C3CC2BFFBC7F8456B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6311A2F3EEAC750497AA61CE /* Build configuration list for PBXNativeTarget "SuperGrokZedApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BFB0602ADCA008CA009FF3DA /* Debug */,
+				7E1D5C3D33B530DB3B1E4974 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FE6864DD290EAA606BF4EAA5 /* Build configuration list for PBXProject "SuperGrokZedApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				428B09CD70FF380C0AEDE9DC /* Debug */,
+				020E323ACEDEA939C400CEFF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 437DEB0E918E69006D58F668 /* Project object */;
+}

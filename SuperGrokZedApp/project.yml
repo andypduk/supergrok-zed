@@ -1,0 +1,47 @@
+name: SuperGrokZedApp
+options:
+  bundleIdPrefix: com.andypduk
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: "" # set locally if signing
+targets:
+  SuperGrokZedApp:
+    type: application
+    platform: macOS
+    sources:
+      - SuperGrokZedApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.andypduk.supergrok-zed
+        PRODUCT_NAME: SuperGrok for Zed
+        PRODUCT_MODULE_NAME: SuperGrokZedApp
+        INFOPLIST_FILE: SuperGrokZedApp/Info.plist
+        GENERATE_INFOPLIST_FILE: false
+        COMBINE_HIDPI_IMAGES: true
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks"
+        ENABLE_HARDENED_RUNTIME: true
+        # Sandbox off for MVP
+        ENABLE_APP_SANDBOX: false
+    scheme:
+      testTargets:
+        - SuperGrokZedAppTests
+  SuperGrokZedAppTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - SuperGrokZedAppTests
+    dependencies:
+      - target: SuperGrokZedApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.andypduk.supergrok-zed.tests
+        GENERATE_INFOPLIST_FILE: true
+        # PRODUCT_NAME has spaces; XcodeGen default TEST_HOST uses target name only
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/SuperGrok for Zed.app/Contents/MacOS/SuperGrok for Zed"
+        BUNDLE_LOADER: "$(TEST_HOST)"

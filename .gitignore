@@ -12,3 +12,6 @@ venv/
 .ruff_cache/
 .DS_Store
 *.log
+SuperGrokZedApp/SuperGrokZedApp/Resources/connector/
+SuperGrokZedApp/*.xcodeproj/xcuserdata/
+SuperGrokZedApp/*.xcworkspace/xcuserdata/

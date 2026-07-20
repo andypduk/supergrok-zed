@@ -2,6 +2,8 @@
 
 Local **OpenAI-compatible** HTTP proxy for [Zed](https://zed.dev) (and other clients) that talks to [xAI](https://x.ai) with your `XAI_API_KEY`.
 
+> **Mac menu bar app:** scaffold lives in [`SuperGrokZedApp/`](SuperGrokZedApp/) (build with XcodeGen + `xcodebuild`; docs in Task 9).
+
 It binds on `127.0.0.1:8787` by default, rewrites model **aliases** (e.g. `supergrok` → `grok-4.5`), injects the server-side API key, and proxies chat completions (streaming and non-streaming) to `https://api.x.ai/v1`.
 
 This is a smart local connector — not SuperGrok browser/session auth, and not a multi-provider gateway.
