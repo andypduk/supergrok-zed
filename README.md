@@ -2,6 +2,9 @@
 
 Local **OpenAI-compatible** HTTP proxy for [Zed](https://zed.dev) (and other clients) that talks to [xAI](https://x.ai).
 
+**Author:** [Andy Dennis](https://github.com/andypduk)  
+**License:** [MIT](LICENSE)
+
 It binds on `127.0.0.1:8787` by default, rewrites model **aliases** (e.g. `supergrok` → `grok-4.5`), injects server-side credentials, and proxies chat completions (streaming and non-streaming) to `https://api.x.ai/v1`.
 
 **Two auth modes** (explicit `auth_mode` in config — only one is active at a time):
@@ -368,3 +371,9 @@ Outputs:
 - DMG: `SuperGrokZedApp/build/SuperGrok-for-Zed.dmg`
 
 Optional: `./create-dmg.sh` alone if the app is already stapled.
+
+## Author & license
+
+**Author:** Andy Dennis ([@andypduk](https://github.com/andypduk))
+
+This project is released under the [MIT License](LICENSE). Copyright © 2026 Andy Dennis.

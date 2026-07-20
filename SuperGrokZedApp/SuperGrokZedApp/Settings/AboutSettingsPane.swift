@@ -42,10 +42,22 @@ struct AboutSettingsPane: View {
                     "GitHub Repository",
                     destination: URL(string: "https://github.com/andypduk/supergrok-zed")!
                 )
+                Link(
+                    "License (MIT)",
+                    destination: URL(string: "https://github.com/andypduk/supergrok-zed/blob/main/LICENSE")!
+                )
             }
 
             Section("Credits") {
+                Text("Author")
+                    .foregroundStyle(.secondary)
+                Text("Andy Dennis")
                 Text("Local OpenAI-compatible proxy for Grok in Zed.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 4)
+                Text("Copyright © 2026 Andy Dennis. Licensed under the MIT License.")
+                    .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
