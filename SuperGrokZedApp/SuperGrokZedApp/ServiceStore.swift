@@ -39,24 +39,35 @@ final class ServiceStore {
         }
     }
 
-    /// Copyable Zed `settings.json` fragment using the current base URL / port.
+    /// Copyable Zed `settings.json` keys to merge into the existing root object
+    /// (do not paste as a second top-level `{...}` — Zed only reads the first).
     var zedSnippet: String {
         """
-        {
-          "language_models": {
-            "openai": {
-              "api_url": "\(baseURLString)",
-              "available_models": [
-                { "name": "supergrok", "max_tokens": 128000 },
-                { "name": "grok-4.5", "max_tokens": 128000 }
-              ]
-            }
-          },
-          "agent": {
-            "default_model": {
-              "provider": "openai",
-              "model": "supergrok"
-            }
+        // Merge these keys into your existing Zed settings.json root object.
+        // Do not paste as a second JSON object after the closing brace.
+        // In Agent settings, set OpenAI API key to any dummy value (e.g. local).
+        // Select model "supergrok" (not gpt-*). api_url routes ALL openai provider traffic to the connector.
+        "language_models": {
+          "openai": {
+            "api_url": "\(baseURLString)",
+            "available_models": [
+              {
+                "name": "supergrok",
+                "display_name": "SuperGrok (local connector)",
+                "max_tokens": 128000
+              },
+              {
+                "name": "grok-4.5",
+                "display_name": "Grok 4.5 (local connector)",
+                "max_tokens": 128000
+              }
+            ]
+          }
+        },
+        "agent": {
+          "default_model": {
+            "provider": "openai",
+            "model": "supergrok"
           }
         }
         """

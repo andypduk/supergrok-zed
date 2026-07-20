@@ -135,16 +135,24 @@ Any client `Authorization` header is ignored; the key must be set on the server.
 
 ## Zed setup
 
-Point Zed’s **OpenAI-compatible** provider at the connector. In Zed settings (`settings.json`), something like:
+Point Zed’s **OpenAI** provider at the connector. **Merge** these keys into the existing root object in `settings.json` — do **not** paste a second top-level `{ ... }` after the file’s closing brace (Zed only loads the first object).
 
-```json
+```jsonc
 {
   "language_models": {
     "openai": {
       "api_url": "http://127.0.0.1:8787/v1",
       "available_models": [
-        { "name": "supergrok", "max_tokens": 128000 },
-        { "name": "grok-4.5", "max_tokens": 128000 }
+        {
+          "name": "supergrok",
+          "display_name": "SuperGrok (local connector)",
+          "max_tokens": 128000
+        },
+        {
+          "name": "grok-4.5",
+          "display_name": "Grok 4.5 (local connector)",
+          "max_tokens": 128000
+        }
       ]
     }
   },
@@ -157,12 +165,14 @@ Point Zed’s **OpenAI-compatible** provider at the connector. In Zed settings (
 }
 ```
 
-- If the UI requires an API key for the OpenAI provider, use a **dummy** value (e.g. `local`). The connector does not use client keys.
-- Exact schema can vary slightly by Zed version; use the Agent / language model settings UI if preferred.
+- Start the connector first (`curl http://127.0.0.1:8787/healthz` → `{"status":"ok"}`).
+- If the UI requires an API key for the OpenAI provider, use a **dummy** value (e.g. `local`). The connector ignores client keys.
+- Select model **`supergrok`** (not `gpt-*`). A default of `gpt-5.4` will not use SuperGrok aliases.
+- While `api_url` points at the connector, **all** OpenAI-provider traffic goes to localhost (not ChatGPT cloud). Use Zed’s native **`x_ai`** provider for official xAI console models in parallel, or remove `api_url` to restore cloud OpenAI.
 
 ### Coexistence with native xAI
 
-You can keep Zed’s built-in **`x_ai`** provider (e.g. `grok-4.3`, Grok Build) **and** use this connector via the OpenAI-compatible endpoint. The connector is an optional path for aliases, local logging, and multi-client use — it does not replace or remove native xAI setup.
+You can keep Zed’s built-in **`x_ai`** provider (e.g. `grok-4.3`, Grok Build) **and** use this connector via the OpenAI provider endpoint. The connector is an optional path for aliases, local logging, and multi-client use — it does not replace or remove native xAI setup.
 
 ## Mac menu bar app
 
@@ -205,27 +215,7 @@ curl -s http://127.0.0.1:8787/healthz
 
 ### Zed settings
 
-Use **Copy Zed settings snippet** in the popover, or paste into Zed `settings.json`:
-
-```json
-{
-  "language_models": {
-    "openai": {
-      "api_url": "http://127.0.0.1:8787/v1",
-      "available_models": [
-        { "name": "supergrok", "max_tokens": 128000 },
-        { "name": "grok-4.5", "max_tokens": 128000 }
-      ]
-    }
-  },
-  "agent": {
-    "default_model": {
-      "provider": "openai",
-      "model": "supergrok"
-    }
-  }
-}
-```
+Use **Copy Zed settings snippet** in the popover and **merge** the keys into your existing `settings.json` root object (never as a second JSON document). Select model **`supergrok`**.
 
 If Zed asks for an OpenAI API key, use a **dummy** value (e.g. `local`); the connector uses only the server-side credential for the active mode.
 
