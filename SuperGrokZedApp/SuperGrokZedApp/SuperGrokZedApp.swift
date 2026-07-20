@@ -11,12 +11,6 @@ struct SuperGrokZedApp: App {
     var body: some Scene {
         MenuBarExtra {
             PopoverView(store: store)
-                .onAppear {
-                    store.setPopoverPolling(true)
-                }
-                .onDisappear {
-                    store.setPopoverPolling(false)
-                }
         } label: {
             Image(systemName: store.status.systemImage)
                 .symbolRenderingMode(.monochrome)

@@ -21,6 +21,29 @@ final class ServiceStore {
 
     var baseURLString: String { config.openAIBaseURLString }
 
+    /// Copyable Zed `settings.json` fragment using the current base URL / port.
+    var zedSnippet: String {
+        """
+        {
+          "language_models": {
+            "openai": {
+              "api_url": "\(baseURLString)",
+              "available_models": [
+                { "name": "supergrok", "max_tokens": 128000 },
+                { "name": "grok-4.5", "max_tokens": 128000 }
+              ]
+            }
+          },
+          "agent": {
+            "default_model": {
+              "provider": "openai",
+              "model": "supergrok"
+            }
+          }
+        }
+        """
+    }
+
     init(health: HealthClient = HealthClient(), configStore: ConfigStore = ConfigStore()) {
         self.health = health
         self.configStore = configStore
