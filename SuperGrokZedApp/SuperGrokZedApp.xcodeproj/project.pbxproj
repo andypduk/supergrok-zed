@@ -21,6 +21,7 @@
 		5EC4ADFF561361CB1F91C2B6 /* ServiceControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 429837483AA7879880625565 /* ServiceControllerTests.swift */; };
 		65972E3B5D286A78BE6E8867 /* AdvancedSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9A9D3DD4036BD70A88AEBD5 /* AdvancedSettingsPane.swift */; };
 		6B141F5A15E922A25D88F57C /* ServiceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01B52C8B2A56374F2582CCA1 /* ServiceController.swift */; };
+		7372791E7ABDBBB0991DC301 /* XAIOAuthClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72FDDAE632DEFD1434220083 /* XAIOAuthClient.swift */; };
 		893D2C18CEC43B5A279CC814 /* SettingsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4C8CFFD6EC778D1C26B3B79 /* SettingsTab.swift */; };
 		8B42B8FFAB44C32F9B5556C6 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C826AF3BB0425DCD46DB08E2 /* KeychainStore.swift */; };
 		8F933C9E53CADAB1B07FB391 /* AppActivationPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F1819015C1B31313CFD4737 /* AppActivationPolicy.swift */; };
@@ -57,6 +58,7 @@
 		48958D02DF72FE7702C559E8 /* AccountSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSettingsPane.swift; sourceTree = "<group>"; };
 		494EFC2D58FF42E2E611AC86 /* AboutSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutSettingsPane.swift; sourceTree = "<group>"; };
 		64719023593C157771FDA19B /* SuperGrokZedApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SuperGrokZedApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		72FDDAE632DEFD1434220083 /* XAIOAuthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XAIOAuthClient.swift; sourceTree = "<group>"; };
 		7A8D9853849918138CC0368F /* ModelsSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelsSettingsPane.swift; sourceTree = "<group>"; };
 		7DB75B97B2BAB0D3C5DF47B6 /* SuperGrokZedApp-Distribution.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "SuperGrokZedApp-Distribution.entitlements"; sourceTree = "<group>"; };
 		8C3D92C6A021A2B92EC576D6 /* ConnectorConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectorConfig.swift; sourceTree = "<group>"; };
@@ -139,6 +141,7 @@
 				1E6B4197BBE88D25120A9239 /* ServiceStore.swift */,
 				7DB75B97B2BAB0D3C5DF47B6 /* SuperGrokZedApp-Distribution.entitlements */,
 				25C07BAC976117B6BCBFD82B /* SuperGrokZedApp.swift */,
+				72FDDAE632DEFD1434220083 /* XAIOAuthClient.swift */,
 				5A15CB512C12FDB6760C165C /* Settings */,
 			);
 			path = SuperGrokZedApp;
@@ -300,6 +303,7 @@
 				597AB964969153FDC51F1AC2 /* SettingsView.swift in Sources */,
 				057E0151AC43C4EE3E57C975 /* SettingsWindowController.swift in Sources */,
 				E96CA5A129ABBF0AD02A6110 /* SuperGrokZedApp.swift in Sources */,
+				7372791E7ABDBBB0991DC301 /* XAIOAuthClient.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

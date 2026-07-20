@@ -15,6 +15,7 @@ def test_defaults_without_file(tmp_path, monkeypatch):
     assert s.upstream == "https://api.x.ai/v1"
     assert s.max_retries == 2
     assert s.api_key is None
+    assert s.auth_mode == "api_key"
     assert s.aliases["supergrok"] == "grok-4.5"
 
 

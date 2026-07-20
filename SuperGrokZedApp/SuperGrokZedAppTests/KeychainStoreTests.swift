@@ -25,4 +25,17 @@ final class KeychainStoreTests: XCTestCase {
         try KeychainStore.saveAPIKey("b")
         XCTAssertEqual(try KeychainStore.loadAPIKey(), "b")
     }
+
+    func testOAuthTokensIsolatedFromAPIKey() throws {
+        try KeychainStore.saveAPIKey("api-key")
+        let tokens = OAuthTokens(accessToken: "at", refreshToken: "rt", expiresAt: 99)
+        try KeychainStore.saveOAuthTokens(tokens)
+        XCTAssertEqual(try KeychainStore.loadAPIKey(), "api-key")
+        let loaded = try KeychainStore.loadOAuthTokens()
+        XCTAssertEqual(loaded?.accessToken, "at")
+        XCTAssertEqual(loaded?.refreshToken, "rt")
+        try KeychainStore.deleteOAuthTokens()
+        XCTAssertNil(try KeychainStore.loadOAuthTokens())
+        XCTAssertEqual(try KeychainStore.loadAPIKey(), "api-key")
+    }
 }

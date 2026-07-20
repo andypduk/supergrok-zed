@@ -1,10 +1,17 @@
 # SuperGrok Zed Connector
 
-Local **OpenAI-compatible** HTTP proxy for [Zed](https://zed.dev) (and other clients) that talks to [xAI](https://x.ai) with your `XAI_API_KEY`.
+Local **OpenAI-compatible** HTTP proxy for [Zed](https://zed.dev) (and other clients) that talks to [xAI](https://x.ai).
 
-It binds on `127.0.0.1:8787` by default, rewrites model **aliases** (e.g. `supergrok` → `grok-4.5`), injects the server-side API key, and proxies chat completions (streaming and non-streaming) to `https://api.x.ai/v1`.
+It binds on `127.0.0.1:8787` by default, rewrites model **aliases** (e.g. `supergrok` → `grok-4.5`), injects server-side credentials, and proxies chat completions (streaming and non-streaming) to `https://api.x.ai/v1`.
 
-This is a smart local connector — not SuperGrok browser/session auth, and not a multi-provider gateway.
+**Two auth modes** (explicit `auth_mode` in config — only one is active at a time):
+
+| Mode | How | Billing |
+|------|-----|---------|
+| **`oauth`** | Sign in with xAI in the [Mac menu bar app](#mac-menu-bar-app) (browser OAuth) | SuperGrok / X Premium **subscription** |
+| **`api_key`** | `XAI_API_KEY` from [console.x.ai](https://console.x.ai) | **Pay-per-token** developer API |
+
+CLI-only installs use **`api_key`** (default). OAuth sign-in is app-only in this version.
 
 **Prefer a menu bar UI on Mac?** See [Mac menu bar app](#mac-menu-bar-app) below.
 
@@ -21,15 +28,31 @@ uv pip install -e ".[dev]"
 
 Console script: `supergrok-zed` (also `python -m supergrok_zed`).
 
-## API key
+## Authentication
 
-Get a key from [https://console.x.ai](https://console.x.ai) and export it in your shell:
+### API key mode (default)
+
+Get a key from [https://console.x.ai](https://console.x.ai) and export it:
 
 ```bash
 export XAI_API_KEY=your_key_here
 ```
 
-`XAI_API_KEY` is **required** for chat proxying (not for `/healthz`). It is never stored in `config.toml`. Client `Authorization` headers are **ignored**; only the server-side env key is sent upstream.
+With `auth_mode = "api_key"` (default), `XAI_API_KEY` is **required** for chat proxying (not for `/healthz`). It is never stored in `config.toml`. Client `Authorization` headers are **ignored**.
+
+### OAuth / SuperGrok subscription mode
+
+Set `auth_mode = "oauth"` in `config.toml` and sign in via **SuperGrok for Zed → Settings → Account → Sign in with xAI**. The app stores tokens in Keychain and writes:
+
+```bash
+XAI_ACCESS_TOKEN=…
+XAI_REFRESH_TOKEN=…
+XAI_TOKEN_EXPIRES_AT=…
+```
+
+to `~/.config/supergrok-zed/env` (mode `0600`). The connector refreshes tokens automatically. CLI cannot start browser OAuth in this version.
+
+**Note:** SuperGrok subscription and developer API keys are **separate** billing. Some subscription tiers may return HTTP 403 on OAuth-backed API calls; fall back to API key mode if that happens.
 
 ## Configure and run
 
@@ -61,13 +84,14 @@ connect_timeout_s = 10
 max_retries = 2
 log_level = "info"
 log_prompts = false
+auth_mode = "api_key"   # or "oauth"
 
 [aliases]
 supergrok = "grok-4.5"
 grok = "grok-4.5"
 ```
 
-Env overrides (win over the file): `SUPERGROK_ZED_HOST`, `SUPERGROK_ZED_PORT`, `SUPERGROK_ZED_DEFAULT_MODEL`, `SUPERGROK_ZED_UPSTREAM`, `SUPERGROK_ZED_LOG_LEVEL`, `SUPERGROK_ZED_CONFIG`, `SUPERGROK_ZED_ALLOW_REMOTE`.
+Env overrides (win over the file): `SUPERGROK_ZED_HOST`, `SUPERGROK_ZED_PORT`, `SUPERGROK_ZED_DEFAULT_MODEL`, `SUPERGROK_ZED_UPSTREAM`, `SUPERGROK_ZED_LOG_LEVEL`, `SUPERGROK_ZED_CONFIG`, `SUPERGROK_ZED_ALLOW_REMOTE`, `SUPERGROK_ZED_AUTH_MODE`, `SUPERGROK_ZED_ENV`.
 
 ## Smoke with curl
 
@@ -142,7 +166,7 @@ You can keep Zed’s built-in **`x_ai`** provider (e.g. `grok-4.3`, Grok Build) 
 
 ## Mac menu bar app
 
-Native **SuperGrok for Zed** menu bar app (`LSUIElement`) under [`SuperGrokZedApp/`](SuperGrokZedApp/). It stores the xAI API key in **Keychain**, edits `~/.config/supergrok-zed/config.toml`, and starts/stops a **LaunchAgent** that runs a **bundled** Python connector from the app’s Resources.
+Native **SuperGrok for Zed** menu bar app (`LSUIElement`) under [`SuperGrokZedApp/`](SuperGrokZedApp/). It supports **Sign in with xAI** (SuperGrok / X Premium OAuth) or an **API key**, stores secrets in **Keychain**, edits `~/.config/supergrok-zed/config.toml`, and starts/stops a **LaunchAgent** that runs a **bundled** Python connector from the app’s Resources.
 
 ### Prerequisites
 
@@ -168,7 +192,9 @@ open SuperGrokZedApp.xcodeproj
 
 In Xcode, select the **SuperGrokZedApp** scheme (macOS) and **Run**.
 
-1. Click the menu bar icon → **Settings…** → **Account** → paste your xAI API key (from [console.x.ai](https://console.x.ai)) → Save.
+1. Click the menu bar icon → **Settings…** → **Account**.
+   - **Subscription (OAuth):** choose that mode → **Sign in with xAI…** → complete browser login.
+   - **API key:** paste your key from [console.x.ai](https://console.x.ai) → Save.
 2. Click **Start**. Status should become **Connected** (filled bolt icon) once health succeeds.
 3. Verify:
 
@@ -201,7 +227,7 @@ Use **Copy Zed settings snippet** in the popover, or paste into Zed `settings.js
 }
 ```
 
-If Zed asks for an OpenAI API key, use a **dummy** value (e.g. `local`); the connector uses only the server-side key.
+If Zed asks for an OpenAI API key, use a **dummy** value (e.g. `local`); the connector uses only the server-side credential for the active mode.
 
 ### Logs and config
 
@@ -209,8 +235,8 @@ If Zed asks for an OpenAI API key, use a **dummy** value (e.g. `local`); the con
 |------|---------|
 | `~/Library/Logs/supergrok-zed/stdout.log` | Connector stdout |
 | `~/Library/Logs/supergrok-zed/stderr.log` | Connector stderr |
-| `~/.config/supergrok-zed/config.toml` | Host, port, aliases, timeouts |
-| `~/.config/supergrok-zed/env` | `XAI_API_KEY=…` (mode `0600`; written by the app) |
+| `~/.config/supergrok-zed/config.toml` | Host, port, aliases, timeouts, `auth_mode` |
+| `~/.config/supergrok-zed/env` | Active-mode secrets only (`XAI_API_KEY` **or** OAuth tokens; mode `0600`) |
 | `~/Library/LaunchAgents/com.supergrok.zed.connector.plist` | LaunchAgent |
 
 Advanced Settings can **Reveal in Finder** the config and logs directories.

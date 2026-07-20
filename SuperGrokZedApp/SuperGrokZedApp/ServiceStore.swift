@@ -14,6 +14,7 @@ final class ServiceStore {
     var lastError: String?
     var config: ConnectorConfig = .default
     var hasAPIKey: Bool = false
+    var hasOAuthSession: Bool = false
 
     private let health: HealthClient
     let configStore: ConfigStore
@@ -22,6 +23,21 @@ final class ServiceStore {
     private var startGeneration = UUID()
 
     var baseURLString: String { config.openAIBaseURLString }
+
+    /// Active mode has credentials required to start.
+    var hasActiveCredentials: Bool {
+        switch config.authMode {
+        case .apiKey: return hasAPIKey
+        case .oauth: return hasOAuthSession
+        }
+    }
+
+    var credentialsHint: String {
+        switch config.authMode {
+        case .apiKey: return "Add an API key in Settings before starting."
+        case .oauth: return "Sign in with xAI in Settings before starting."
+        }
+    }
 
     /// Copyable Zed `settings.json` fragment using the current base URL / port.
     var zedSnippet: String {
@@ -55,12 +71,45 @@ final class ServiceStore {
     func reloadFromDisk() {
         config = (try? configStore.load()) ?? .default
         hasAPIKey = ((try? KeychainStore.loadAPIKey())?.isEmpty == false)
+        if config.authMode == .oauth {
+            try? configStore.syncOAuthTokensFromEnvToKeychain()
+        }
+        if let tokens = try? KeychainStore.loadOAuthTokens() {
+            hasOAuthSession = tokens.hasUsableSession
+        } else {
+            hasOAuthSession = false
+        }
     }
 
     /// Persist `config` to disk and refresh in-memory state.
     func saveConfig(_ newConfig: ConnectorConfig) throws {
         try configStore.save(newConfig)
         config = newConfig
+    }
+
+    /// Change auth mode, rewrite env for the new mode, optionally restart agent.
+    func setAuthMode(_ mode: AuthMode, restartIfRunning: Bool = true) async throws {
+        var next = config
+        next.authMode = mode
+        try saveConfig(next)
+        let apiKey = try? KeychainStore.loadAPIKey()
+        let oauth = try? KeychainStore.loadOAuthTokens()
+        try configStore.writeEnvFile(authMode: mode, apiKey: apiKey, oauth: oauth)
+        reloadFromDisk()
+        if restartIfRunning, status.isConnected || status == .starting {
+            await stop()
+            if hasActiveCredentials {
+                await start()
+            }
+        }
+    }
+
+    /// Write env from Keychain for current mode (after save key / sign-in).
+    func rewriteEnvFromKeychain() throws {
+        let apiKey = try? KeychainStore.loadAPIKey()
+        let oauth = try? KeychainStore.loadOAuthTokens()
+        try configStore.writeEnvFile(authMode: config.authMode, apiKey: apiKey, oauth: oauth)
+        reloadFromDisk()
     }
 
     func startPolling(intervalNanoseconds: UInt64 = 10_000_000_000) {
@@ -99,17 +148,18 @@ final class ServiceStore {
         startGeneration = token
 
         reloadFromDisk()
-        guard let key = try? KeychainStore.loadAPIKey(), !key.isEmpty else {
+        guard hasActiveCredentials else {
             guard startGeneration == token else { return }
-            status = .error("Add an API key in Settings")
-            lastError = "Add an API key in Settings"
+            let msg = credentialsHint
+            status = .error(msg)
+            lastError = msg
             return
         }
         status = .starting
         lastError = nil
         do {
-            try await ServiceController().installAndStart(config: config, apiKey: key)
-            for _ in 0..<30 {
+            try await ServiceController().installAndStart(config: config)
+            for _ in 0 ..< 30 {
                 guard startGeneration == token else { return }
                 if await health.check(url: config.healthURL) {
                     guard startGeneration == token else { return }

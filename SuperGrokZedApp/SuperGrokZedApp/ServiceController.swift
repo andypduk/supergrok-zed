@@ -3,12 +3,15 @@ import Foundation
 
 enum ServiceError: LocalizedError, Equatable {
     case missingBundle
+    case missingCredentials(String)
     case launchctlFailed(status: Int32, detail: String)
 
     var errorDescription: String? {
         switch self {
         case .missingBundle:
             return "Bundled connector is missing. Run scripts/bundle-connector.sh to place Resources/connector, then rebuild the app."
+        case .missingCredentials(let message):
+            return message
         case let .launchctlFailed(status, detail):
             let trimmed = detail.trimmingCharacters(in: .whitespacesAndNewlines)
             if trimmed.isEmpty {
@@ -150,11 +153,26 @@ struct ServiceController: Sendable {
 
     // MARK: - Lifecycle
 
-    func installAndStart(config: ConnectorConfig, apiKey: String) async throws {
+    func installAndStart(config: ConnectorConfig) async throws {
         let configStore = ConfigStore()
         try configStore.ensureDefaultsIfMissing()
         try configStore.save(config)
-        try configStore.writeEnvFile(apiKey: apiKey)
+
+        let apiKey = try? KeychainStore.loadAPIKey()
+        let oauth = try? KeychainStore.loadOAuthTokens()
+
+        switch config.authMode {
+        case .apiKey:
+            guard let apiKey, !apiKey.isEmpty else {
+                throw ServiceError.missingCredentials("Add an API key in Settings")
+            }
+        case .oauth:
+            guard let oauth, oauth.hasUsableSession else {
+                throw ServiceError.missingCredentials("Sign in with xAI in Settings")
+            }
+        }
+
+        try configStore.writeEnvFile(authMode: config.authMode, apiKey: apiKey, oauth: oauth)
 
         let command = try bundledServeCommand()
         let logsDir = logsDirectory()

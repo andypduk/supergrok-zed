@@ -18,6 +18,10 @@ KNOWN_MODELS: tuple[str, ...] = (
     "grok-4-1-fast-non-reasoning",
 )
 
+AUTH_MODE_API_KEY = "api_key"
+AUTH_MODE_OAUTH = "oauth"
+VALID_AUTH_MODES = frozenset({AUTH_MODE_API_KEY, AUTH_MODE_OAUTH})
+
 
 def default_config_path() -> Path:
     return Path.home() / ".config" / "supergrok-zed" / "config.toml"
@@ -39,12 +43,40 @@ class Settings:
     log_level: str = "info"
     log_prompts: bool = False
     aliases: dict[str, str] = field(default_factory=lambda: dict(DEFAULT_ALIASES))
+    auth_mode: str = AUTH_MODE_API_KEY
     api_key: str | None = None
+    access_token: str | None = None
+    refresh_token: str | None = None
+    token_expires_at: float | None = None
+    env_file_path: Path | None = None
     allow_remote: bool = False
+
+    def bearer_token(self) -> str | None:
+        if self.auth_mode == AUTH_MODE_OAUTH:
+            return self.access_token
+        return self.api_key
+
+    def missing_auth_message(self) -> str:
+        if self.auth_mode == AUTH_MODE_OAUTH:
+            return (
+                "XAI_ACCESS_TOKEN is not set "
+                "(sign in with xAI in SuperGrok for Zed)"
+            )
+        return "XAI_API_KEY is not set"
 
 
 def _parse_bool(value: str) -> bool:
     return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _parse_expires_at(raw: str | None) -> float | None:
+    if raw is None or not str(raw).strip():
+        return None
+    s = str(raw).strip()
+    try:
+        return float(s)
+    except ValueError:
+        return None
 
 
 def load_settings(
@@ -67,6 +99,10 @@ def load_settings(
     if isinstance(file_aliases, dict):
         aliases.update({str(k): str(v) for k, v in file_aliases.items()})
 
+    auth_mode_raw = str(data.get("auth_mode", AUTH_MODE_API_KEY)).strip().lower()
+    if auth_mode_raw not in VALID_AUTH_MODES:
+        auth_mode_raw = AUTH_MODE_API_KEY
+
     settings = Settings(
         host=str(data.get("host", "127.0.0.1")),
         port=int(data.get("port", 8787)),
@@ -78,7 +114,12 @@ def load_settings(
         log_level=str(data.get("log_level", "info")),
         log_prompts=bool(data.get("log_prompts", False)),
         aliases=aliases,
+        auth_mode=auth_mode_raw,
         api_key=None,
+        access_token=None,
+        refresh_token=None,
+        token_expires_at=None,
+        env_file_path=None,
         allow_remote=False,
     )
 
@@ -94,11 +135,34 @@ def load_settings(
         settings.log_level = env["SUPERGROK_ZED_LOG_LEVEL"]
     if "SUPERGROK_ZED_ALLOW_REMOTE" in env:
         settings.allow_remote = _parse_bool(env["SUPERGROK_ZED_ALLOW_REMOTE"])
+    if "SUPERGROK_ZED_AUTH_MODE" in env:
+        mode = env["SUPERGROK_ZED_AUTH_MODE"].strip().lower()
+        if mode in VALID_AUTH_MODES:
+            settings.auth_mode = mode
 
-    key = env.get("XAI_API_KEY")
-    if key is not None and key.strip():
-        settings.api_key = key.strip()
-    else:
+    env_file_override = env.get("SUPERGROK_ZED_ENV")
+    settings.env_file_path = (
+        Path(env_file_override) if env_file_override else default_env_file_path()
+    )
+
+    # Mode-isolated credentials: only load secrets for the active mode.
+    if settings.auth_mode == AUTH_MODE_OAUTH:
+        access = env.get("XAI_ACCESS_TOKEN")
+        if access is not None and access.strip():
+            settings.access_token = access.strip()
+        refresh = env.get("XAI_REFRESH_TOKEN")
+        if refresh is not None and refresh.strip():
+            settings.refresh_token = refresh.strip()
+        settings.token_expires_at = _parse_expires_at(env.get("XAI_TOKEN_EXPIRES_AT"))
         settings.api_key = None
+    else:
+        key = env.get("XAI_API_KEY")
+        if key is not None and key.strip():
+            settings.api_key = key.strip()
+        else:
+            settings.api_key = None
+        settings.access_token = None
+        settings.refresh_token = None
+        settings.token_expires_at = None
 
     return settings

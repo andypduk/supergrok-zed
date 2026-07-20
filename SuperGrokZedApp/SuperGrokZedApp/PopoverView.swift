@@ -7,8 +7,8 @@ struct PopoverView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             header
-            if !store.hasAPIKey {
-                Text("Add an API key in Settings before starting.")
+            if !store.hasActiveCredentials {
+                Text(store.credentialsHint)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -23,7 +23,7 @@ struct PopoverView: View {
                     }
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(!store.hasAPIKey && !store.status.isConnected)
+                .disabled(!store.hasActiveCredentials && !store.status.isConnected)
                 .keyboardShortcut(.defaultAction)
                 .accessibilityLabel(
                     store.status.isConnected || store.status == .starting

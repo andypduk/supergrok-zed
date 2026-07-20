@@ -31,6 +31,8 @@ connect_timeout_s = 10
 max_retries = 2
 log_level = "info"
 log_prompts = false
+# auth_mode: "api_key" (XAI_API_KEY) or "oauth" (sign in via SuperGrok for Zed app)
+auth_mode = "api_key"
 
 [aliases]
 supergrok = "grok-4.5"

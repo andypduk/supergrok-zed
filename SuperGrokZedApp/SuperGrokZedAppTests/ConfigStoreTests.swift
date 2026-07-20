@@ -84,4 +84,38 @@ final class ConfigStoreTests: XCTestCase {
         XCTAssertEqual(cfg.healthURL.absoluteString, "http://127.0.0.1:8787/healthz")
         XCTAssertEqual(cfg.openAIBaseURLString, "http://127.0.0.1:8787/v1")
     }
+
+    func testAuthModeRoundTrip() throws {
+        let store = ConfigStore(configDirectory: tempDir)
+        var cfg = ConnectorConfig.default
+        cfg.authMode = .oauth
+        try store.save(cfg)
+        let loaded = try store.load()
+        XCTAssertEqual(loaded.authMode, .oauth)
+        let text = try String(contentsOf: store.configFileURL, encoding: .utf8)
+        XCTAssertTrue(text.contains("auth_mode = \"oauth\""))
+    }
+
+    func testWriteOAuthEnvFile() throws {
+        let store = ConfigStore(configDirectory: tempDir)
+        let tokens = OAuthTokens(
+            accessToken: "at",
+            refreshToken: "rt",
+            expiresAt: 1_700_000_000
+        )
+        try store.writeEnvFile(authMode: .oauth, apiKey: "ignored", oauth: tokens)
+        let text = try String(contentsOf: store.envFileURL, encoding: .utf8)
+        XCTAssertTrue(text.contains("XAI_ACCESS_TOKEN='at'"))
+        XCTAssertTrue(text.contains("XAI_REFRESH_TOKEN='rt'"))
+        XCTAssertTrue(text.contains("XAI_TOKEN_EXPIRES_AT='1700000000'"))
+        XCTAssertFalse(text.contains("XAI_API_KEY"))
+    }
+
+    func testWriteOAuthEnvWithoutTokens() throws {
+        let store = ConfigStore(configDirectory: tempDir)
+        try store.writeEnvFile(authMode: .oauth, apiKey: nil, oauth: nil)
+        let text = try String(contentsOf: store.envFileURL, encoding: .utf8)
+        XCTAssertTrue(text.contains("sign in"))
+        XCTAssertFalse(text.contains("XAI_ACCESS_TOKEN="))
+    }
 }
