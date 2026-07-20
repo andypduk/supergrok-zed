@@ -146,6 +146,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 6311A2F3EEAC750497AA61CE /* Build configuration list for PBXNativeTarget "SuperGrokZedApp" */;
 			buildPhases = (
+				25B4FD771918197B72BAA3EB /* Bundle Python Connector */,
 				4D228AA1DF62204B324705BE /* Sources */,
 			);
 			buildRules = (
@@ -215,6 +216,28 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		25B4FD771918197B72BAA3EB /* Bundle Python Connector */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Bundle Python Connector";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\n\"${SRCROOT}/../scripts/bundle-connector.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		4D228AA1DF62204B324705BE /* Sources */ = {

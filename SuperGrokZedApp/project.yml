@@ -15,7 +15,19 @@ targets:
     type: application
     platform: macOS
     sources:
-      - SuperGrokZedApp
+      - path: SuperGrokZedApp
+        excludes:
+          - "**/*.md"
+          - Resources/**
+    resources:
+      - path: SuperGrokZedApp/Resources
+        optional: true
+    preBuildScripts:
+      - name: Bundle Python Connector
+        script: |
+          set -e
+          "${SRCROOT}/../scripts/bundle-connector.sh"
+        basedOnDependencyAnalysis: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.andypduk.supergrok-zed
