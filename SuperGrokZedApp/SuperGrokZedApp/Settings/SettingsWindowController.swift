@@ -59,9 +59,14 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     }
 
     override func showWindow(_ sender: Any?) {
+        // Only enter activation policy once per open session; re-show while
+        // already visible must not leak a refcount (leave runs only on close).
+        let needsEnter = window?.isVisible != true
         super.showWindow(sender)
         window?.makeKeyAndOrderFront(nil)
-        AppActivationPolicy.enter()
+        if needsEnter {
+            AppActivationPolicy.enter()
+        }
         NSApp.activate(ignoringOtherApps: true)
     }
 
