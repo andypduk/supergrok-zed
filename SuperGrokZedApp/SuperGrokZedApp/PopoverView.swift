@@ -98,9 +98,11 @@ struct PopoverView: View {
                     .foregroundStyle(statusColor)
             }
             Spacer()
-            Image(systemName: store.status.systemImage)
-                .imageScale(.large)
-                .symbolRenderingMode(.hierarchical)
+            Image(store.status.menuBarImageName)
+                .renderingMode(.template)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: 28, height: 28)
                 .foregroundStyle(statusColor)
                 .accessibilityHidden(true)
         }

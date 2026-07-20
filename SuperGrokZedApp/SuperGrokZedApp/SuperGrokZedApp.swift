@@ -12,9 +12,17 @@ struct SuperGrokZedApp: App {
         MenuBarExtra {
             PopoverView(store: store)
         } label: {
-            Image(systemName: store.status.systemImage)
-                .symbolRenderingMode(.monochrome)
-                .accessibilityLabel("SuperGrok for Zed — \(store.status.title)")
+            Label {
+                Text("SuperGrok for Zed")
+            } icon: {
+                Image(store.status.menuBarImageName)
+                    .renderingMode(.template)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 18, height: 18)
+            }
+            .labelStyle(.iconOnly)
+            .accessibilityLabel("SuperGrok for Zed — \(store.status.title)")
         }
         .menuBarExtraStyle(.window)
     }

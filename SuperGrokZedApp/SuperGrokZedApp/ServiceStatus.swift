@@ -24,8 +24,18 @@ enum ServiceStatus: Equatable, Sendable {
         }
     }
 
+    /// Asset catalog template images (Z + lightning, monochrome).
+    var menuBarImageName: String {
+        switch self {
+        case .connected: "MenuBarIconOn"
+        case .error: "MenuBarIcon"
+        case .stopped, .starting: "MenuBarIcon"
+        }
+    }
+
     var isConnected: Bool {
         if case .connected = self { return true }
         return false
     }
 }
+

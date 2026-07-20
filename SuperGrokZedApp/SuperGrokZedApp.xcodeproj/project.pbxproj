@@ -26,6 +26,7 @@
 		8F933C9E53CADAB1B07FB391 /* AppActivationPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F1819015C1B31313CFD4737 /* AppActivationPolicy.swift */; };
 		A20CADBC9CAF2E6FB237ABF5 /* ModelsSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A8D9853849918138CC0368F /* ModelsSettingsPane.swift */; };
 		B1563D01580224B340AA74F3 /* PopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDA7A14DEC9BE8E72FE09357 /* PopoverView.swift */; };
+		B6E37C143D19D2F7BDB68B2A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9519F93925CCA97DEE1CBACA /* Assets.xcassets */; };
 		D27E8AC7533DA7AE39068B5C /* AboutSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 494EFC2D58FF42E2E611AC86 /* AboutSettingsPane.swift */; };
 		D5BE3AD76DFD07921CCB43D3 /* KeychainStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8EE09D403D69BFA434A7814 /* KeychainStoreTests.swift */; };
 		D7D81BEA5B70CDE3840814C9 /* ConfigStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF23779A341F13A03649BB47 /* ConfigStore.swift */; };
@@ -61,6 +62,7 @@
 		8C3D92C6A021A2B92EC576D6 /* ConnectorConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectorConfig.swift; sourceTree = "<group>"; };
 		91446FEF17E550F9BE756F3B /* GeneralSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralSettingsPane.swift; sourceTree = "<group>"; };
 		942B5576B07763E3B3A965A0 /* HealthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthClient.swift; sourceTree = "<group>"; };
+		9519F93925CCA97DEE1CBACA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B8EE09D403D69BFA434A7814 /* KeychainStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStoreTests.swift; sourceTree = "<group>"; };
 		BF23779A341F13A03649BB47 /* ConfigStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigStore.swift; sourceTree = "<group>"; };
 		C59BDBC3E19133464B776C18 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -125,6 +127,7 @@
 			isa = PBXGroup;
 			children = (
 				3F1819015C1B31313CFD4737 /* AppActivationPolicy.swift */,
+				9519F93925CCA97DEE1CBACA /* Assets.xcassets */,
 				BF23779A341F13A03649BB47 /* ConfigStore.swift */,
 				8C3D92C6A021A2B92EC576D6 /* ConnectorConfig.swift */,
 				942B5576B07763E3B3A965A0 /* HealthClient.swift */,
@@ -150,6 +153,7 @@
 			buildPhases = (
 				25B4FD771918197B72BAA3EB /* Bundle Python Connector */,
 				4D228AA1DF62204B324705BE /* Sources */,
+				26AA4808DA2985C6C8B459FB /* Resources */,
 				D179F36F3F49579C4D03B490 /* Copy Connector into App Resources */,
 			);
 			buildRules = (
@@ -219,6 +223,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		26AA4808DA2985C6C8B459FB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B6E37C143D19D2F7BDB68B2A /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
 		25B4FD771918197B72BAA3EB /* Bundle Python Connector */ = {
