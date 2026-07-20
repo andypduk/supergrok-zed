@@ -100,19 +100,40 @@ final class HealthClientTests: XCTestCase {
     }
 
     @MainActor
-    func testRefreshHealthConnectedToStopped() async {
+    func testRefreshHealthConnectedToStoppedAfterThreshold() async {
         MockURLProtocol.handler = { _ in
             (200, Data("{}".utf8))
         }
         let store = ServiceStore(health: HealthClient(session: session))
-        await store.refreshHealth()
+        await store.refreshHealth(allowRecover: false)
         XCTAssertEqual(store.status, .connected)
 
         MockURLProtocol.handler = { _ in
             (500, Data("{}".utf8))
         }
-        await store.refreshHealth()
+        // First failure is tolerated (sleep/wake blip).
+        await store.refreshHealth(allowRecover: false)
+        XCTAssertEqual(store.status, .connected)
+
+        // Second consecutive failure marks stopped when not auto-recovering.
+        await store.refreshHealth(allowRecover: false)
         XCTAssertEqual(store.status, .stopped)
+    }
+
+    @MainActor
+    func testRefreshHealthSingleFailureDoesNotFlipConnected() async {
+        MockURLProtocol.handler = { _ in
+            (200, Data("{}".utf8))
+        }
+        let store = ServiceStore(health: HealthClient(session: session))
+        await store.refreshHealth(allowRecover: false)
+        XCTAssertEqual(store.status, .connected)
+
+        MockURLProtocol.handler = { _ in
+            throw URLError(.timedOut)
+        }
+        await store.refreshHealth(allowRecover: false)
+        XCTAssertEqual(store.status, .connected)
     }
 
     @MainActor

@@ -5,7 +5,8 @@ struct SuperGrokZedApp: App {
     @State private var store = AppServices.store
 
     init() {
-        AppServices.store.startPolling()
+        // Health polling + sleep/wake recovery so the connector comes back after power-save.
+        AppServices.store.beginLifecycleObservers()
     }
 
     var body: some Scene {

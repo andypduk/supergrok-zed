@@ -126,6 +126,12 @@ struct ServiceController: Sendable {
           <true/>
           <key>KeepAlive</key>
           <true/>
+          <!-- Faster relaunch if the process dies during/after sleep. -->
+          <key>ThrottleInterval</key>
+          <integer>5</integer>
+          <!-- Prefer staying runnable across App Nap / power-save throttling. -->
+          <key>ProcessType</key>
+          <string>Standard</string>
           <key>StandardOutPath</key>
           <string>\(xmlEscape(stdout))</string>
           <key>StandardErrorPath</key>
