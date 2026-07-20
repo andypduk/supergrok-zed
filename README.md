@@ -1,6 +1,6 @@
 # SuperGrok Zed Connector
 
-Local **OpenAI-compatible** HTTP proxy for [Zed](https://zed.dev) (and other clients) that talks to [xAI](https://x.ai).
+Local **OpenAI-compatible** HTTP proxy for [Zed](https://zed.dev) (and other clients) that talks to [xAI](https://x.ai) and allows you to use your SuperGrok Plan.
 
 **Author:** [Andy Dennis](https://github.com/andypduk)  
 **License:** [MIT](LICENSE)
