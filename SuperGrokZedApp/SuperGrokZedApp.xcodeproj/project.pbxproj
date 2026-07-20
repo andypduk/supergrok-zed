@@ -57,6 +57,7 @@
 		494EFC2D58FF42E2E611AC86 /* AboutSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutSettingsPane.swift; sourceTree = "<group>"; };
 		64719023593C157771FDA19B /* SuperGrokZedApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SuperGrokZedApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A8D9853849918138CC0368F /* ModelsSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelsSettingsPane.swift; sourceTree = "<group>"; };
+		7DB75B97B2BAB0D3C5DF47B6 /* SuperGrokZedApp-Distribution.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "SuperGrokZedApp-Distribution.entitlements"; sourceTree = "<group>"; };
 		8C3D92C6A021A2B92EC576D6 /* ConnectorConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectorConfig.swift; sourceTree = "<group>"; };
 		91446FEF17E550F9BE756F3B /* GeneralSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralSettingsPane.swift; sourceTree = "<group>"; };
 		942B5576B07763E3B3A965A0 /* HealthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthClient.swift; sourceTree = "<group>"; };
@@ -133,6 +134,7 @@
 				01B52C8B2A56374F2582CCA1 /* ServiceController.swift */,
 				21C06BEE23F7ED3D17F9FA5C /* ServiceStatus.swift */,
 				1E6B4197BBE88D25120A9239 /* ServiceStore.swift */,
+				7DB75B97B2BAB0D3C5DF47B6 /* SuperGrokZedApp-Distribution.entitlements */,
 				25C07BAC976117B6BCBFD82B /* SuperGrokZedApp.swift */,
 				5A15CB512C12FDB6760C165C /* Settings */,
 			);
@@ -189,11 +191,11 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					542F4B11FD7E0EE5F7C395BB = {
-						DevelopmentTeam = "";
-						ProvisioningStyle = Automatic;
+						DevelopmentTeam = 9QT6FF55Y2;
+						ProvisioningStyle = Manual;
 					};
 					829971E47D527E6A5EBF5E45 = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = 9QT6FF55Y2;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -345,7 +347,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 9QT6FF55Y2;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -403,7 +405,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 9QT6FF55Y2;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -453,12 +455,16 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "SuperGrokZedApp/SuperGrokZedApp-Distribution.entitlements";
+				CODE_SIGN_IDENTITY = "Developer ID Application";
+				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = SuperGrokZedApp/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
+				OTHER_CODE_SIGN_FLAGS = "--timestamp";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.andypduk.supergrok-zed";
 				PRODUCT_MODULE_NAME = SuperGrokZedApp;
 				PRODUCT_NAME = "SuperGrok for Zed";
@@ -470,12 +476,16 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "SuperGrokZedApp/SuperGrokZedApp-Distribution.entitlements";
+				CODE_SIGN_IDENTITY = "Developer ID Application";
+				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = SuperGrokZedApp/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
+				OTHER_CODE_SIGN_FLAGS = "--timestamp";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.andypduk.supergrok-zed";
 				PRODUCT_MODULE_NAME = SuperGrokZedApp;
 				PRODUCT_NAME = "SuperGrok for Zed";

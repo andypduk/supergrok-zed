@@ -334,3 +334,21 @@ pytest
 ## License
 
 See repository metadata / project policy as applicable.
+
+
+## Release (Developer ID + notarized DMG)
+
+Prerequisites: Developer ID Application cert (team `9QT6FF55Y2`), `create-dmg`, and a notarytool keychain profile (e.g. `PandyGig`).
+
+```bash
+cd SuperGrokZedApp
+./build.sh                         # archive, deep-sign (app + nested Python)
+./notarize.sh --profile PandyGig    # notarytool + staple + create DMG
+```
+
+Outputs:
+
+- App: `SuperGrokZedApp/build/Export/SuperGrok for Zed.app`
+- DMG: `SuperGrokZedApp/build/SuperGrok-for-Zed.dmg`
+
+Optional: `./create-dmg.sh` alone if the app is already stapled.

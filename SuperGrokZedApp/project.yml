@@ -9,7 +9,7 @@ settings:
     SWIFT_VERSION: "5.9"
     MACOSX_DEPLOYMENT_TARGET: "14.0"
     CODE_SIGN_STYLE: Automatic
-    DEVELOPMENT_TEAM: "" # set locally if signing
+    DEVELOPMENT_TEAM: "9QT6FF55Y2"
 targets:
   SuperGrokZedApp:
     type: application
@@ -59,6 +59,10 @@ targets:
         COMBINE_HIDPI_IMAGES: true
         LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks"
         ENABLE_HARDENED_RUNTIME: true
+        CODE_SIGN_IDENTITY: "Developer ID Application"
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_ENTITLEMENTS: SuperGrokZedApp/SuperGrokZedApp-Distribution.entitlements
+        OTHER_CODE_SIGN_FLAGS: "--timestamp"
         # Sandbox off for MVP
         ENABLE_APP_SANDBOX: false
     scheme:
