@@ -18,6 +18,8 @@ final class ServiceStore {
     private let health: HealthClient
     let configStore: ConfigStore
     private var pollTask: Task<Void, Never>?
+    /// Invalidated by `stop()` so in-flight `start()` cannot clobber status.
+    private var startGeneration = UUID()
 
     var baseURLString: String { config.openAIBaseURLString }
 
@@ -93,8 +95,12 @@ final class ServiceStore {
     }
 
     func start() async {
+        let token = UUID()
+        startGeneration = token
+
         reloadFromDisk()
         guard let key = try? KeychainStore.loadAPIKey(), !key.isEmpty else {
+            guard startGeneration == token else { return }
             status = .error("Add an API key in Settings")
             lastError = "Add an API key in Settings"
             return
@@ -104,22 +110,28 @@ final class ServiceStore {
         do {
             try await ServiceController().installAndStart(config: config, apiKey: key)
             for _ in 0..<30 {
+                guard startGeneration == token else { return }
                 if await health.check(url: config.healthURL) {
+                    guard startGeneration == token else { return }
                     status = .connected
                     lastError = nil
                     return
                 }
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
             }
+            guard startGeneration == token else { return }
             status = .error("Timed out waiting for health check")
             lastError = "Timed out waiting for health check"
         } catch {
+            guard startGeneration == token else { return }
             status = .error(error.localizedDescription)
             lastError = error.localizedDescription
         }
     }
 
     func stop() async {
+        // Cancel any in-flight start() so it cannot set .connected/.error afterwards.
+        startGeneration = UUID()
         do {
             try await ServiceController().stop()
             status = .stopped

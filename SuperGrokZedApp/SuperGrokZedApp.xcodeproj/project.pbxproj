@@ -148,6 +148,7 @@
 			buildPhases = (
 				25B4FD771918197B72BAA3EB /* Bundle Python Connector */,
 				4D228AA1DF62204B324705BE /* Sources */,
+				D179F36F3F49579C4D03B490 /* Copy Connector into App Resources */,
 			);
 			buildRules = (
 			);
@@ -236,6 +237,25 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\"${SRCROOT}/../scripts/bundle-connector.sh\"\n";
+		};
+		D179F36F3F49579C4D03B490 /* Copy Connector into App Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy Connector into App Resources";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -euo pipefail\nSRC=\"${SRCROOT}/SuperGrokZedApp/Resources/connector\"\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/connector\"\nif [ ! -d \"$SRC\" ]; then\n  echo \"error: connector missing at $SRC (bundle-connector.sh failed?)\" >&2\n  exit 1\nfi\nif [ ! -x \"${SRC}/bin/python3\" ] && [ ! -x \"${SRC}/bin/python\" ]; then\n  echo \"error: connector has no bin/python3 at $SRC\" >&2\n  exit 1\nfi\nrm -rf \"$DEST\"\nmkdir -p \"$(dirname \"$DEST\")\"\n# Preserve relative symlinks (critical for relocatable python).\ncp -R -P \"$SRC\" \"$DEST\"\necho \"Copied connector → $DEST\"\nls -la \"${DEST}/bin\" | head -20\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

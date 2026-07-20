@@ -19,14 +19,35 @@ targets:
         excludes:
           - "**/*.md"
           - Resources/**
-    resources:
-      - path: SuperGrokZedApp/Resources
-        optional: true
+    # XcodeGen Copy Bundle Resources is unreliable for a pre-build regenerated
+    # venv tree (optional + large binary tree). Pre-build creates the connector;
+    # post-build always copies it into the .app Resources.
     preBuildScripts:
       - name: Bundle Python Connector
         script: |
           set -e
           "${SRCROOT}/../scripts/bundle-connector.sh"
+        basedOnDependencyAnalysis: false
+    postBuildScripts:
+      - name: Copy Connector into App Resources
+        script: |
+          set -euo pipefail
+          SRC="${SRCROOT}/SuperGrokZedApp/Resources/connector"
+          DEST="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/connector"
+          if [ ! -d "$SRC" ]; then
+            echo "error: connector missing at $SRC (bundle-connector.sh failed?)" >&2
+            exit 1
+          fi
+          if [ ! -x "${SRC}/bin/python3" ] && [ ! -x "${SRC}/bin/python" ]; then
+            echo "error: connector has no bin/python3 at $SRC" >&2
+            exit 1
+          fi
+          rm -rf "$DEST"
+          mkdir -p "$(dirname "$DEST")"
+          # Preserve relative symlinks (critical for relocatable python).
+          cp -R -P "$SRC" "$DEST"
+          echo "Copied connector → $DEST"
+          ls -la "${DEST}/bin" | head -20
         basedOnDependencyAnalysis: false
     settings:
       base:

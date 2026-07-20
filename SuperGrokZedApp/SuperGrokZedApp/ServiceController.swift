@@ -56,18 +56,22 @@ struct ServiceController: Sendable {
         return python
     }
 
-    /// Prefer `bin/supergrok-zed`; fallback: `bin/python3 -m supergrok_zed serve`.
+    /// Prefer `bin/python3 -m supergrok_zed serve` (avoids venv shebang scripts).
+    /// Fallback: `bin/python`, then console entrypoint `bin/supergrok-zed`.
     func bundledServeCommand() throws -> (executable: URL, arguments: [String]) {
         let root = try connectorRoot()
+        let moduleArgs = ["-m", "supergrok_zed", "serve"]
+        for name in ["bin/python3", "bin/python"] {
+            let python = root.appendingPathComponent(name)
+            if FileManager.default.isExecutableFile(atPath: python.path) {
+                return (python, moduleArgs)
+            }
+        }
         let script = root.appendingPathComponent("bin/supergrok-zed")
         if FileManager.default.isExecutableFile(atPath: script.path) {
             return (script, ["serve"])
         }
-        let python = root.appendingPathComponent("bin/python3")
-        guard FileManager.default.isExecutableFile(atPath: python.path) else {
-            throw ServiceError.missingBundle
-        }
-        return (python, ["-m", "supergrok_zed", "serve"])
+        throw ServiceError.missingBundle
     }
 
     func launchAgentPlistURL() -> URL {

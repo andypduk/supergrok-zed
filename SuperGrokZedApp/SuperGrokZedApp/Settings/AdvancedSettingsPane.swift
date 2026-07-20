@@ -3,7 +3,6 @@ import SwiftUI
 
 struct AdvancedSettingsPane: View {
     @State private var store = AppServices.store
-    @State private var host: String = ""
     @State private var upstream: String = ""
     @State private var requestTimeout: String = ""
     @State private var connectTimeout: String = ""
@@ -13,13 +12,20 @@ struct AdvancedSettingsPane: View {
     @State private var message: String?
 
     private let logLevels = ["debug", "info", "warning", "error"]
+    /// MVP: always loopback. Remote bind requires CLI `SUPERGROK_ZED_ALLOW_REMOTE=1`.
+    private let lockedHost = "127.0.0.1"
 
     var body: some View {
         Form {
             Section("Network") {
-                TextField("Host", text: $host)
-                    .textFieldStyle(.roundedBorder)
-                    .fontDesign(.monospaced)
+                LabeledContent("Host") {
+                    Text(lockedHost)
+                        .fontDesign(.monospaced)
+                        .foregroundStyle(.secondary)
+                }
+                Text("Bound to loopback only. Remote bind is not available in the app (use CLI with SUPERGROK_ZED_ALLOW_REMOTE=1).")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
 
                 TextField("Upstream URL", text: $upstream)
                     .textFieldStyle(.roundedBorder)
@@ -84,7 +90,6 @@ struct AdvancedSettingsPane: View {
     private func load() {
         store.reloadFromDisk()
         let c = store.config
-        host = c.host
         upstream = c.upstream
         requestTimeout = stringFromDouble(c.requestTimeoutS)
         connectTimeout = stringFromDouble(c.connectTimeoutS)
@@ -105,8 +110,8 @@ struct AdvancedSettingsPane: View {
         }
 
         var config = store.config
-        let trimmedHost = host.trimmingCharacters(in: .whitespacesAndNewlines)
-        config.host = trimmedHost.isEmpty ? "127.0.0.1" : trimmedHost
+        // Host is locked to loopback in the app UI (no 0.0.0.0 / ::).
+        config.host = lockedHost
         var up = upstream.trimmingCharacters(in: .whitespacesAndNewlines)
         if up.hasSuffix("/") { up = String(up.dropLast()) }
         config.upstream = up

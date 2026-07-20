@@ -32,7 +32,9 @@ struct ConfigStore {
 
     func writeEnvFile(apiKey: String) throws {
         try FileManager.default.createDirectory(at: configDirectory, withIntermediateDirectories: true)
-        let body = "XAI_API_KEY=\(apiKey)\n"
+        // Single-quoted for bash `source` safety: embed ' as '\'' 
+        let escaped = apiKey.replacingOccurrences(of: "'", with: "'\\''")
+        let body = "XAI_API_KEY='\(escaped)'\n"
         try body.write(to: envFileURL, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes(
             [.posixPermissions: 0o600],

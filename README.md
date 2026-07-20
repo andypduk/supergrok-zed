@@ -221,6 +221,19 @@ Advanced Settings can **Reveal in Finder** the config and logs directories.
 - Menu bar icons are **template** SF Symbols; filled bolt = healthy `/healthz`.
 - App Sandbox is **off** for MVP (local LaunchAgent + Keychain + loopback HTTP).
 - Bundle ID: `com.andypduk.supergrok-zed`; agent label: `com.supergrok.zed.connector`.
+- **Host is locked to `127.0.0.1` in the app UI** (Advanced Settings). Remote bind (`0.0.0.0` / `::`) is only available via the CLI with `SUPERGROK_ZED_ALLOW_REMOTE=1`.
+- LaunchAgent runs `bin/python3 -m supergrok_zed serve` (not console-script shebangs).
+
+### Bundled connector portability
+
+`scripts/bundle-connector.sh` installs a **standalone CPython** into `Resources/connector/python/` and a **relocatable venv** whose `bin/python3` is a **relative** symlink into that tree. The Xcode post-build phase copies the whole tree into the `.app` with symlinks preserved (`cp -R -P`).
+
+**Residual limitations (not fully offline-portable as a cross-machine artifact):**
+
+- Bundle is built for the **build machine architecture** (e.g. arm64). Shipping to Intel Macs requires a separate build.
+- Native wheels (e.g. `pydantic-core`, `uvloop`) are platform-specific; rebuild on the target arch.
+- First-time bundling needs **network** (uv downloads CPython + PyPI packages). After that, the `.app` carries its own interpreter + site-packages.
+- `pyvenv.cfg` `home=` may still hold an absolute path from the build tree; runtime uses the relative `bin/python3` symlink, which is what matters for LaunchAgent.
 
 ### Automated checks
 

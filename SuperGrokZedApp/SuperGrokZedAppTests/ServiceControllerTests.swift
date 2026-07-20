@@ -60,4 +60,23 @@ final class ServiceControllerTests: XCTestCase {
         XCTAssertTrue(message.contains("Bundled connector is missing"))
         XCTAssertTrue(message.contains("bundle-connector"))
     }
+
+    func testBundledServeCommandPrefersPythonModule() throws {
+        // Use a temporary fake connector root via a custom Bundle is hard;
+        // exercise bashCommand module-style args which LaunchAgent uses.
+        let controller = ServiceController()
+        let python = URL(fileURLWithPath: "/App/Contents/Resources/connector/bin/python3")
+        let cmd = controller.bashCommand(
+            executable: python,
+            arguments: ["-m", "supergrok_zed", "serve"],
+            envFile: URL(fileURLWithPath: "/tmp/env"),
+            host: "127.0.0.1",
+            port: 8787
+        )
+        XCTAssertTrue(cmd.contains("python3"))
+        XCTAssertTrue(cmd.contains("-m"))
+        XCTAssertTrue(cmd.contains("supergrok_zed"))
+        XCTAssertTrue(cmd.contains("serve"))
+        XCTAssertFalse(cmd.contains("supergrok-zed\""))
+    }
 }

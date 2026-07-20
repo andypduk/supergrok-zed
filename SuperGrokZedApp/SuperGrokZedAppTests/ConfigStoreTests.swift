@@ -32,10 +32,18 @@ final class ConfigStoreTests: XCTestCase {
         let store = ConfigStore(configDirectory: tempDir)
         try store.writeEnvFile(apiKey: "secret")
         let text = try String(contentsOf: store.envFileURL, encoding: .utf8)
-        XCTAssertTrue(text.contains("XAI_API_KEY=secret"))
+        XCTAssertEqual(text, "XAI_API_KEY='secret'\n")
         let attrs = try FileManager.default.attributesOfItem(atPath: store.envFileURL.path)
         let mode = attrs[.posixPermissions] as? NSNumber
         XCTAssertEqual(mode?.intValue ?? 0, 0o600)
+    }
+
+    func testWriteEnvEscapesSingleQuotes() throws {
+        let store = ConfigStore(configDirectory: tempDir)
+        try store.writeEnvFile(apiKey: "sec'ret")
+        let text = try String(contentsOf: store.envFileURL, encoding: .utf8)
+        // bash-safe: 'sec'\''ret'
+        XCTAssertEqual(text, "XAI_API_KEY='sec'\\''ret'\n")
     }
 
     func testLoadMissingReturnsDefault() throws {
