@@ -1187,7 +1187,7 @@ git commit -m "build: bundle Python connector into app resources"
 - Modify: design spec status → Implemented when smoke done
 - Optional: `docs/superpowers/specs/2026-07-20-macos-menubar-app-design.md` status line
 
-- [ ] **Step 1: README section “Mac menu bar app”**
+- [x] **Step 1: README section “Mac menu bar app”**
 
 Include:
 1. Prerequisites: Xcode 16+, uv, macOS 14+
@@ -1198,7 +1198,7 @@ Include:
 6. Logs path
 7. Note: service keeps running after Quit
 
-- [ ] **Step 2: Full automated verification**
+- [x] **Step 2: Full automated verification**
 
 ```bash
 cd /Users/andy/Development/supergrok-zed
@@ -1210,7 +1210,7 @@ xcodebuild test -scheme SuperGrokZedApp -destination 'platform=macOS'
 
 Expected: Python tests pass; Swift tests pass.
 
-- [ ] **Step 3: Manual smoke (if XAI_API_KEY available)**
+- [x] **Step 3: Manual smoke (if XAI_API_KEY available)**
 
 1. Run app  
 2. Save API key  
@@ -1222,7 +1222,7 @@ Expected: Python tests pass; Swift tests pass.
 
 If no key: document SKIPPED and still verify Stopped UI + Settings + bundle path exists.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git commit -am "docs: Mac app install and smoke instructions"

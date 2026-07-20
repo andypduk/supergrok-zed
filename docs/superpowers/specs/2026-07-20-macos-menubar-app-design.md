@@ -1,7 +1,7 @@
 # SuperGrok for Zed — macOS Menu Bar App Design Spec
 
 **Date:** 2026-07-20  
-**Status:** Approved (design dialogue)  
+**Status:** Implemented  
 **Repo:** `andypduk/supergrok-zed` (`/Users/andy/Development/supergrok-zed`)  
 **Related:** Python connector design `docs/superpowers/specs/2026-07-19-supergrok-zed-connector-design.md`
 

@@ -2,11 +2,11 @@
 
 Local **OpenAI-compatible** HTTP proxy for [Zed](https://zed.dev) (and other clients) that talks to [xAI](https://x.ai) with your `XAI_API_KEY`.
 
-> **Mac menu bar app:** scaffold lives in [`SuperGrokZedApp/`](SuperGrokZedApp/) (build with XcodeGen + `xcodebuild`; docs in Task 9).
-
 It binds on `127.0.0.1:8787` by default, rewrites model **aliases** (e.g. `supergrok` → `grok-4.5`), injects the server-side API key, and proxies chat completions (streaming and non-streaming) to `https://api.x.ai/v1`.
 
 This is a smart local connector — not SuperGrok browser/session auth, and not a multi-provider gateway.
+
+**Prefer a menu bar UI on Mac?** See [Mac menu bar app](#mac-menu-bar-app) below.
 
 ## Install
 
@@ -140,9 +140,116 @@ Point Zed’s **OpenAI-compatible** provider at the connector. In Zed settings (
 
 You can keep Zed’s built-in **`x_ai`** provider (e.g. `grok-4.3`, Grok Build) **and** use this connector via the OpenAI-compatible endpoint. The connector is an optional path for aliases, local logging, and multi-client use — it does not replace or remove native xAI setup.
 
-## LaunchAgent (macOS)
+## Mac menu bar app
 
-Run the connector at login with launchd.
+Native **SuperGrok for Zed** menu bar app (`LSUIElement`) under [`SuperGrokZedApp/`](SuperGrokZedApp/). It stores the xAI API key in **Keychain**, edits `~/.config/supergrok-zed/config.toml`, and starts/stops a **LaunchAgent** that runs a **bundled** Python connector from the app’s Resources.
+
+### Prerequisites
+
+- **macOS 14+**
+- **Xcode 16+** (command-line tools + full Xcode app for GUI run)
+- [**uv**](https://github.com/astral-sh/uv) (for bundling the connector)
+- [**XcodeGen**](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`)
+
+### Build and run
+
+From the repo root:
+
+```bash
+# 1. Bundle the Python connector into app Resources (required before Run)
+./scripts/bundle-connector.sh
+# → SuperGrokZedApp/SuperGrokZedApp/Resources/connector/
+
+# 2. Generate the Xcode project and open it
+cd SuperGrokZedApp
+xcodegen generate
+open SuperGrokZedApp.xcodeproj
+```
+
+In Xcode, select the **SuperGrokZedApp** scheme (macOS) and **Run**.
+
+1. Click the menu bar icon → **Settings…** → **Account** → paste your xAI API key (from [console.x.ai](https://console.x.ai)) → Save.
+2. Click **Start**. Status should become **Connected** (filled bolt icon) once health succeeds.
+3. Verify:
+
+```bash
+curl -s http://127.0.0.1:8787/healthz
+# {"status":"ok"}
+```
+
+### Zed settings
+
+Use **Copy Zed settings snippet** in the popover, or paste into Zed `settings.json`:
+
+```json
+{
+  "language_models": {
+    "openai": {
+      "api_url": "http://127.0.0.1:8787/v1",
+      "available_models": [
+        { "name": "supergrok", "max_tokens": 128000 },
+        { "name": "grok-4.5", "max_tokens": 128000 }
+      ]
+    }
+  },
+  "agent": {
+    "default_model": {
+      "provider": "openai",
+      "model": "supergrok"
+    }
+  }
+}
+```
+
+If Zed asks for an OpenAI API key, use a **dummy** value (e.g. `local`); the connector uses only the server-side key.
+
+### Logs and config
+
+| Path | Purpose |
+|------|---------|
+| `~/Library/Logs/supergrok-zed/stdout.log` | Connector stdout |
+| `~/Library/Logs/supergrok-zed/stderr.log` | Connector stderr |
+| `~/.config/supergrok-zed/config.toml` | Host, port, aliases, timeouts |
+| `~/.config/supergrok-zed/env` | `XAI_API_KEY=…` (mode `0600`; written by the app) |
+| `~/Library/LaunchAgents/com.supergrok.zed.connector.plist` | LaunchAgent |
+
+Advanced Settings can **Reveal in Finder** the config and logs directories.
+
+### Behavior notes
+
+- **Quitting the app does not stop the connector.** The LaunchAgent keeps serving until you click **Stop** (or unload the agent).
+- Menu bar icons are **template** SF Symbols; filled bolt = healthy `/healthz`.
+- App Sandbox is **off** for MVP (local LaunchAgent + Keychain + loopback HTTP).
+- Bundle ID: `com.andypduk.supergrok-zed`; agent label: `com.supergrok.zed.connector`.
+
+### Automated checks
+
+```bash
+# Python connector tests
+pytest -q
+
+# Swift unit tests
+cd SuperGrokZedApp && xcodegen generate
+xcodebuild test -scheme SuperGrokZedApp -destination 'platform=macOS'
+```
+
+### Manual smoke checklist
+
+With an API key available:
+
+1. Run the app from Xcode.
+2. Save the API key in Settings → Account.
+3. **Start** → icon filled / **Connected**.
+4. `curl -s http://127.0.0.1:8787/healthz` → `{"status":"ok"}`.
+5. **Quit** the app → curl still succeeds (service keeps running).
+6. Relaunch the app → status **Connected**.
+7. **Stop** → curl fails (connection refused / not ok).
+
+Without a key: confirm **Stopped** UI, open Settings, and that `Resources/connector/bin/supergrok-zed` (or `bin/python3`) exists after `./scripts/bundle-connector.sh`.
+
+## LaunchAgent (macOS CLI)
+
+Run the connector at login with launchd (CLI alternative to the menu bar app).
 
 1. Create an env file (mode `600`) with your key:
 
