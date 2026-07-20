@@ -7,15 +7,24 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		057E0151AC43C4EE3E57C975 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2B3086EBDE74E1539D67C9D /* SettingsWindowController.swift */; };
+		0A7E0A7F2A7B0F230F940A4B /* AccountSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48958D02DF72FE7702C559E8 /* AccountSettingsPane.swift */; };
+		2981A2CBE2A83D72B6F837D4 /* SettingsNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE182AE8B7C100A3EFE3CC09 /* SettingsNavigation.swift */; };
 		3061A47874D725425A0B2A8E /* ServiceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E6B4197BBE88D25120A9239 /* ServiceStore.swift */; };
 		315C812C0D24054A0EDFC7DE /* ConfigStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F73A0885D41315CF144D2D04 /* ConfigStoreTests.swift */; };
 		3835FE07800A9FE821C0CC8B /* ServiceStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21C06BEE23F7ED3D17F9FA5C /* ServiceStatus.swift */; };
 		3D1F0366C4AAB0E0863C62E3 /* PlaceholderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EFD32E37EAC7226A58253C4 /* PlaceholderTests.swift */; };
+		3D3BCDE90224E36898CB917B /* GeneralSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91446FEF17E550F9BE756F3B /* GeneralSettingsPane.swift */; };
 		53386327E3E41467D54E2470 /* HealthClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB2247EF11CDAC8B89EAF15F /* HealthClientTests.swift */; };
 		555EDA9EF009FAAE8E28F7A7 /* ConnectorConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C3D92C6A021A2B92EC576D6 /* ConnectorConfig.swift */; };
+		597AB964969153FDC51F1AC2 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C59BDBC3E19133464B776C18 /* SettingsView.swift */; };
+		65972E3B5D286A78BE6E8867 /* AdvancedSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9A9D3DD4036BD70A88AEBD5 /* AdvancedSettingsPane.swift */; };
+		893D2C18CEC43B5A279CC814 /* SettingsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4C8CFFD6EC778D1C26B3B79 /* SettingsTab.swift */; };
 		8B42B8FFAB44C32F9B5556C6 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C826AF3BB0425DCD46DB08E2 /* KeychainStore.swift */; };
 		8F933C9E53CADAB1B07FB391 /* AppActivationPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F1819015C1B31313CFD4737 /* AppActivationPolicy.swift */; };
+		A20CADBC9CAF2E6FB237ABF5 /* ModelsSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A8D9853849918138CC0368F /* ModelsSettingsPane.swift */; };
 		B1563D01580224B340AA74F3 /* PopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDA7A14DEC9BE8E72FE09357 /* PopoverView.swift */; };
+		D27E8AC7533DA7AE39068B5C /* AboutSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 494EFC2D58FF42E2E611AC86 /* AboutSettingsPane.swift */; };
 		D5BE3AD76DFD07921CCB43D3 /* KeychainStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8EE09D403D69BFA434A7814 /* KeychainStoreTests.swift */; };
 		D7D81BEA5B70CDE3840814C9 /* ConfigStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF23779A341F13A03649BB47 /* ConfigStore.swift */; };
 		E96CA5A129ABBF0AD02A6110 /* SuperGrokZedApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C07BAC976117B6BCBFD82B /* SuperGrokZedApp.swift */; };
@@ -40,18 +49,43 @@
 		25C07BAC976117B6BCBFD82B /* SuperGrokZedApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuperGrokZedApp.swift; sourceTree = "<group>"; };
 		2FE9664C9EB81DDA55867B46 /* SuperGrokZedAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SuperGrokZedAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3F1819015C1B31313CFD4737 /* AppActivationPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppActivationPolicy.swift; sourceTree = "<group>"; };
+		48958D02DF72FE7702C559E8 /* AccountSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSettingsPane.swift; sourceTree = "<group>"; };
+		494EFC2D58FF42E2E611AC86 /* AboutSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutSettingsPane.swift; sourceTree = "<group>"; };
 		64719023593C157771FDA19B /* SuperGrokZedApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SuperGrokZedApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7A8D9853849918138CC0368F /* ModelsSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelsSettingsPane.swift; sourceTree = "<group>"; };
 		8C3D92C6A021A2B92EC576D6 /* ConnectorConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectorConfig.swift; sourceTree = "<group>"; };
+		91446FEF17E550F9BE756F3B /* GeneralSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralSettingsPane.swift; sourceTree = "<group>"; };
 		942B5576B07763E3B3A965A0 /* HealthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthClient.swift; sourceTree = "<group>"; };
 		B8EE09D403D69BFA434A7814 /* KeychainStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStoreTests.swift; sourceTree = "<group>"; };
 		BF23779A341F13A03649BB47 /* ConfigStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigStore.swift; sourceTree = "<group>"; };
+		C59BDBC3E19133464B776C18 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		C826AF3BB0425DCD46DB08E2 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		D4C8CFFD6EC778D1C26B3B79 /* SettingsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTab.swift; sourceTree = "<group>"; };
+		D9A9D3DD4036BD70A88AEBD5 /* AdvancedSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvancedSettingsPane.swift; sourceTree = "<group>"; };
 		DB2247EF11CDAC8B89EAF15F /* HealthClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthClientTests.swift; sourceTree = "<group>"; };
 		DDA7A14DEC9BE8E72FE09357 /* PopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopoverView.swift; sourceTree = "<group>"; };
+		DE182AE8B7C100A3EFE3CC09 /* SettingsNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNavigation.swift; sourceTree = "<group>"; };
+		F2B3086EBDE74E1539D67C9D /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
 		F73A0885D41315CF144D2D04 /* ConfigStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigStoreTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		5A15CB512C12FDB6760C165C /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				494EFC2D58FF42E2E611AC86 /* AboutSettingsPane.swift */,
+				48958D02DF72FE7702C559E8 /* AccountSettingsPane.swift */,
+				D9A9D3DD4036BD70A88AEBD5 /* AdvancedSettingsPane.swift */,
+				91446FEF17E550F9BE756F3B /* GeneralSettingsPane.swift */,
+				7A8D9853849918138CC0368F /* ModelsSettingsPane.swift */,
+				DE182AE8B7C100A3EFE3CC09 /* SettingsNavigation.swift */,
+				D4C8CFFD6EC778D1C26B3B79 /* SettingsTab.swift */,
+				C59BDBC3E19133464B776C18 /* SettingsView.swift */,
+				F2B3086EBDE74E1539D67C9D /* SettingsWindowController.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
 		5E437D78DDB27422481553C9 = {
 			isa = PBXGroup;
 			children = (
@@ -94,6 +128,7 @@
 				21C06BEE23F7ED3D17F9FA5C /* ServiceStatus.swift */,
 				1E6B4197BBE88D25120A9239 /* ServiceStore.swift */,
 				25C07BAC976117B6BCBFD82B /* SuperGrokZedApp.swift */,
+				5A15CB512C12FDB6760C165C /* Settings */,
 			);
 			path = SuperGrokZedApp;
 			sourceTree = "<group>";
@@ -180,14 +215,23 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D27E8AC7533DA7AE39068B5C /* AboutSettingsPane.swift in Sources */,
+				0A7E0A7F2A7B0F230F940A4B /* AccountSettingsPane.swift in Sources */,
+				65972E3B5D286A78BE6E8867 /* AdvancedSettingsPane.swift in Sources */,
 				8F933C9E53CADAB1B07FB391 /* AppActivationPolicy.swift in Sources */,
 				D7D81BEA5B70CDE3840814C9 /* ConfigStore.swift in Sources */,
 				555EDA9EF009FAAE8E28F7A7 /* ConnectorConfig.swift in Sources */,
+				3D3BCDE90224E36898CB917B /* GeneralSettingsPane.swift in Sources */,
 				EADDDF00C3DC144F6F7D6EE8 /* HealthClient.swift in Sources */,
 				8B42B8FFAB44C32F9B5556C6 /* KeychainStore.swift in Sources */,
+				A20CADBC9CAF2E6FB237ABF5 /* ModelsSettingsPane.swift in Sources */,
 				B1563D01580224B340AA74F3 /* PopoverView.swift in Sources */,
 				3835FE07800A9FE821C0CC8B /* ServiceStatus.swift in Sources */,
 				3061A47874D725425A0B2A8E /* ServiceStore.swift in Sources */,
+				2981A2CBE2A83D72B6F837D4 /* SettingsNavigation.swift in Sources */,
+				893D2C18CEC43B5A279CC814 /* SettingsTab.swift in Sources */,
+				597AB964969153FDC51F1AC2 /* SettingsView.swift in Sources */,
+				057E0151AC43C4EE3E57C975 /* SettingsWindowController.swift in Sources */,
 				E96CA5A129ABBF0AD02A6110 /* SuperGrokZedApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

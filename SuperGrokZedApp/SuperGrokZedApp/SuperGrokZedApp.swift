@@ -2,12 +2,10 @@ import SwiftUI
 
 @main
 struct SuperGrokZedApp: App {
-    @State private var store: ServiceStore
+    @State private var store = AppServices.store
 
     init() {
-        let store = ServiceStore()
-        store.startPolling()
-        _store = State(initialValue: store)
+        AppServices.store.startPolling()
     }
 
     var body: some Scene {

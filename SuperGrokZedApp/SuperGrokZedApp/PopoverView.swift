@@ -18,6 +18,9 @@ struct PopoverView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Divider()
+            Button("Settings…") {
+                SettingsWindowController.show(tab: .general)
+            }
             Button("Quit SuperGrok for Zed") {
                 NSApplication.shared.terminate(nil)
             }

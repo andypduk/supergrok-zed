@@ -1,6 +1,12 @@
 import Foundation
 import Observation
 
+/// Shared services so Popover and Settings observe the same `ServiceStore`.
+@MainActor
+enum AppServices {
+    static let store = ServiceStore()
+}
+
 @MainActor
 @Observable
 final class ServiceStore {
@@ -10,7 +16,7 @@ final class ServiceStore {
     var hasAPIKey: Bool = false
 
     private let health: HealthClient
-    private let configStore: ConfigStore
+    let configStore: ConfigStore
     private var pollTask: Task<Void, Never>?
 
     var baseURLString: String { config.openAIBaseURLString }
@@ -24,6 +30,12 @@ final class ServiceStore {
     func reloadFromDisk() {
         config = (try? configStore.load()) ?? .default
         hasAPIKey = ((try? KeychainStore.loadAPIKey())?.isEmpty == false)
+    }
+
+    /// Persist `config` to disk and refresh in-memory state.
+    func saveConfig(_ newConfig: ConnectorConfig) throws {
+        try configStore.save(newConfig)
+        config = newConfig
     }
 
     func startPolling(intervalNanoseconds: UInt64 = 10_000_000_000) {
