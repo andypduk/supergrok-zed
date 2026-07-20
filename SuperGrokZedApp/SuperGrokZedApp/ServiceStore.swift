@@ -70,12 +70,40 @@ final class ServiceStore {
     }
 
     func start() async {
+        reloadFromDisk()
+        guard let key = try? KeychainStore.loadAPIKey(), !key.isEmpty else {
+            status = .error("Add an API key in Settings")
+            lastError = "Add an API key in Settings"
+            return
+        }
         status = .starting
-        // Wired in later tasks
-        status = .error("Service not wired yet")
+        lastError = nil
+        do {
+            try await ServiceController().installAndStart(config: config, apiKey: key)
+            for _ in 0..<30 {
+                if await health.check(url: config.healthURL) {
+                    status = .connected
+                    lastError = nil
+                    return
+                }
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+            }
+            status = .error("Timed out waiting for health check")
+            lastError = "Timed out waiting for health check"
+        } catch {
+            status = .error(error.localizedDescription)
+            lastError = error.localizedDescription
+        }
     }
 
     func stop() async {
-        status = .stopped
+        do {
+            try await ServiceController().stop()
+            status = .stopped
+            lastError = nil
+        } catch {
+            status = .error(error.localizedDescription)
+            lastError = error.localizedDescription
+        }
     }
 }
