@@ -10,8 +10,10 @@
 		3061A47874D725425A0B2A8E /* ServiceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E6B4197BBE88D25120A9239 /* ServiceStore.swift */; };
 		3835FE07800A9FE821C0CC8B /* ServiceStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21C06BEE23F7ED3D17F9FA5C /* ServiceStatus.swift */; };
 		3D1F0366C4AAB0E0863C62E3 /* PlaceholderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EFD32E37EAC7226A58253C4 /* PlaceholderTests.swift */; };
+		8B42B8FFAB44C32F9B5556C6 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C826AF3BB0425DCD46DB08E2 /* KeychainStore.swift */; };
 		8F933C9E53CADAB1B07FB391 /* AppActivationPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F1819015C1B31313CFD4737 /* AppActivationPolicy.swift */; };
 		B1563D01580224B340AA74F3 /* PopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDA7A14DEC9BE8E72FE09357 /* PopoverView.swift */; };
+		D5BE3AD76DFD07921CCB43D3 /* KeychainStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8EE09D403D69BFA434A7814 /* KeychainStoreTests.swift */; };
 		E96CA5A129ABBF0AD02A6110 /* SuperGrokZedApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C07BAC976117B6BCBFD82B /* SuperGrokZedApp.swift */; };
 /* End PBXBuildFile section */
 
@@ -34,6 +36,8 @@
 		2FE9664C9EB81DDA55867B46 /* SuperGrokZedAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SuperGrokZedAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3F1819015C1B31313CFD4737 /* AppActivationPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppActivationPolicy.swift; sourceTree = "<group>"; };
 		64719023593C157771FDA19B /* SuperGrokZedApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SuperGrokZedApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B8EE09D403D69BFA434A7814 /* KeychainStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStoreTests.swift; sourceTree = "<group>"; };
+		C826AF3BB0425DCD46DB08E2 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
 		DDA7A14DEC9BE8E72FE09357 /* PopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopoverView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -50,6 +54,7 @@
 		785E9B9E59116308BC13F8C5 /* SuperGrokZedAppTests */ = {
 			isa = PBXGroup;
 			children = (
+				B8EE09D403D69BFA434A7814 /* KeychainStoreTests.swift */,
 				0EFD32E37EAC7226A58253C4 /* PlaceholderTests.swift */,
 			);
 			path = SuperGrokZedAppTests;
@@ -69,6 +74,7 @@
 			children = (
 				3F1819015C1B31313CFD4737 /* AppActivationPolicy.swift */,
 				160DF660BC833F490A93A645 /* Info.plist */,
+				C826AF3BB0425DCD46DB08E2 /* KeychainStore.swift */,
 				DDA7A14DEC9BE8E72FE09357 /* PopoverView.swift */,
 				21C06BEE23F7ED3D17F9FA5C /* ServiceStatus.swift */,
 				1E6B4197BBE88D25120A9239 /* ServiceStore.swift */,
@@ -160,6 +166,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8F933C9E53CADAB1B07FB391 /* AppActivationPolicy.swift in Sources */,
+				8B42B8FFAB44C32F9B5556C6 /* KeychainStore.swift in Sources */,
 				B1563D01580224B340AA74F3 /* PopoverView.swift in Sources */,
 				3835FE07800A9FE821C0CC8B /* ServiceStatus.swift in Sources */,
 				3061A47874D725425A0B2A8E /* ServiceStore.swift in Sources */,
@@ -171,6 +178,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D5BE3AD76DFD07921CCB43D3 /* KeychainStoreTests.swift in Sources */,
 				3D1F0366C4AAB0E0863C62E3 /* PlaceholderTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
