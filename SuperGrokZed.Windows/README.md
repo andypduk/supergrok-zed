@@ -6,9 +6,9 @@ This replaces the earlier Python/pystray prototype (settings were unreliable on 
 
 ## Download
 
-Installers are published on [GitHub Releases](https://github.com/andypduk/supergrok-zed/releases) as:
-
 `SuperGrok-for-Zed-1.0.0-windows-x64-setup.exe`
+
+> **Alpha.** Published as a GitHub **prerelease**. The Windows app needs broader testing before a stable release — please try it and [open issues](https://github.com/andypduk/supergrok-zed/issues) for bugs or rough edges.
 
 ## Build installer (Windows)
 

@@ -1,10 +1,12 @@
 # Changelog
 
-## [1.0.0] — 2026-07-22
+## [1.0.0-alpha] — 2026-07-22
+
+**Windows alpha prerelease** — public preview that **needs testing**; not a stable Windows channel yet.
 
 ### Added
 
-- **Windows .NET 8 WinForms tray app** (`SuperGrokZed.Windows/`) with working Settings UI
+- **Windows .NET 8 WinForms tray app** (`SuperGrokZed.Windows/`) with modern home + Settings UI
 - **Inno Setup installer** (`SuperGrok-for-Zed-1.0.0-windows-x64-setup.exe`) via `scripts/build-installer.ps1`
 - GitHub Actions workflow for the .NET installer on `windows-latest`
 - Platform-aware connector paths (`%APPDATA%\SuperGrokZed` on Windows)
@@ -18,7 +20,7 @@
 
 ### Release assets
 
-- `SuperGrok-for-Zed-1.0.0-windows-x64-setup.exe` — full Windows installer
+- `SuperGrok-for-Zed-1.0.0-windows-x64-setup.exe` — Windows installer (**alpha / needs testing**)
 
 ## [0.1.0] — 2026-07-20
 
