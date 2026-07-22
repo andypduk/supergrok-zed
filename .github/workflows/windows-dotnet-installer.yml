@@ -1,0 +1,63 @@
+name: Build Windows installer (.NET)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - "cursor/windows-*"
+    paths:
+      - "SuperGrokZed.Windows/**"
+      - "SuperGrokZedWindows/scripts/bundle-connector.ps1"
+      - "src/supergrok_zed/**"
+      - "pyproject.toml"
+      - ".github/workflows/windows-dotnet-installer.yml"
+  pull_request:
+    paths:
+      - "SuperGrokZed.Windows/**"
+      - "SuperGrokZedWindows/scripts/bundle-connector.ps1"
+      - "src/supergrok_zed/**"
+      - "pyproject.toml"
+      - ".github/workflows/windows-dotnet-installer.yml"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          echo "C:\Program Files (x86)\Inno Setup 6" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File SuperGrokZed.Windows/scripts/build-installer.ps1
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: SuperGrok-for-Zed-windows-x64-setup
+          path: SuperGrokZed.Windows/artifacts/SuperGrok-for-Zed-*-windows-x64-setup.exe
+          if-no-files-found: error
+
+      - name: Upload published app (debug)
+        uses: actions/upload-artifact@v4
+        with:
+          name: SuperGrok-for-Zed-windows-publish
+          path: SuperGrokZed.Windows/publish/
+          if-no-files-found: error

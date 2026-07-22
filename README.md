@@ -23,12 +23,12 @@ CLI-only installs use **`api_key`** (default). OAuth sign-in is app-only in this
 
 ### Windows (recommended)
 
-1. Download **`SuperGrok-for-Zed-1.0.0-windows-x64.zip`** from the [latest release](https://github.com/andypduk/supergrok-zed/releases/tag/v1.0.0).
-2. Unzip anywhere and run **`SuperGrok for Zed.exe`**.
+1. Download **`SuperGrok-for-Zed-1.0.0-windows-x64-setup.exe`** from the [latest release](https://github.com/andypduk/supergrok-zed/releases/tag/v1.0.0) (or the Actions artifact while the release asset is updating).
+2. Run the installer, then launch **SuperGrok for Zed** from the Start menu.
 3. Open **Settings → Account**, add an API key or sign in with xAI, then click **Start**.
 4. Point Zed at `http://127.0.0.1:8787/v1` (see [Zed setup](#zed-setup)).
 
-Details: [`SuperGrokZedWindows/README.md`](SuperGrokZedWindows/README.md).
+Details: [`SuperGrokZed.Windows/README.md`](SuperGrokZed.Windows/README.md).
 
 ### CLI (Python — all platforms)
 
@@ -191,64 +191,53 @@ You can keep Zed’s built-in **`x_ai`** provider (e.g. `grok-4.3`, Grok Build) 
 
 ## Windows tray app
 
-Native **SuperGrok for Zed** system tray app under [`SuperGrokZedWindows/`](SuperGrokZedWindows/). It supports **Sign in with xAI** (SuperGrok / X Premium OAuth) or an **API key**, stores secrets in **Windows Credential Manager**, edits `%APPDATA%\SuperGrokZed\config.toml`, and starts/stops a **Task Scheduler** task that runs a **bundled** Python connector.
+Native **.NET 8 WinForms** tray app under [`SuperGrokZed.Windows/`](SuperGrokZed.Windows/) (Windows-only). It supports **Sign in with xAI** (SuperGrok / X Premium OAuth) or an **API key**, stores secrets with **DPAPI**, edits `%APPDATA%\SuperGrokZed\config.toml`, and starts/stops a **Task Scheduler** task that runs a **bundled** Python connector.
+
+> The older Python/pystray prototype under `SuperGrokZedWindows/` is kept only for the connector bundle script used by the installer. Use the .NET app for day-to-day use — its Settings window is a real WinForms UI (the Python tray Settings path was unreliable on Windows).
 
 ### Download (v1.0.0)
 
-Get the packaged Windows build from GitHub Releases:
+Get the Windows installer from GitHub Releases:
 
-- **[SuperGrok-for-Zed-1.0.0-windows-x64.zip](https://github.com/andypduk/supergrok-zed/releases/tag/v1.0.0)**
+- **[SuperGrok-for-Zed-1.0.0-windows-x64-setup.exe](https://github.com/andypduk/supergrok-zed/releases/tag/v1.0.0)** (published when the .NET installer CI completes; until then use the Actions artifact)
 
-Unzip and run **`SuperGrok for Zed.exe`**. No separate Python install is required.
-
-### Build from source
-
-On a Windows machine (or via the [GitHub Actions workflow](.github/workflows/windows-exe.yml)):
+Or build locally on Windows:
 
 ```powershell
-cd SuperGrokZedWindows
-powershell -ExecutionPolicy Bypass -File scripts/build-exe.ps1
-# → dist/SuperGrok for Zed/SuperGrok for Zed.exe
-# → dist/SuperGrok-for-Zed-windows-x64.zip
+cd SuperGrokZed.Windows
+powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1
+# → artifacts\SuperGrok-for-Zed-1.0.0-windows-x64-setup.exe
 ```
 
 ### Prerequisites (dev / build)
 
-- **Windows 10/11**
-- [**uv**](https://github.com/astral-sh/uv) (build only; the packaged exe is self-contained)
+- **Windows 10/11 x64**
+- [.NET 8 SDK](https://dotnet.microsoft.com/download)
+- [uv](https://github.com/astral-sh/uv) (bundles the Python connector)
+- [Inno Setup 6](https://jrsoftware.org/isinfo.php) (installer)
 
-### Build and run (dev)
+### Run after install
 
-```powershell
-cd SuperGrokZedWindows
-powershell -ExecutionPolicy Bypass -File scripts/run-dev.ps1
-```
-
-Optional: bundle a self-contained connector first:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/bundle-connector.ps1
-# → SuperGrokZedWindows/Resources/connector/
-```
-
-1. Tray icon → **Settings…** → **Account**.
+1. Start **SuperGrok for Zed** from the Start menu (tray icon).
+2. Right-click the tray icon → **Settings…** → **Account**.
    - **Subscription (OAuth):** Sign in with xAI… → complete browser login.
    - **API key:** paste your key from [console.x.ai](https://console.x.ai) → Save.
-2. Click **Start**. Status should become **Connected** once health succeeds.
-3. Verify: `curl http://127.0.0.1:8787/healthz` → `{"status":"ok"}`.
+3. Click **Start**. Status should become **Connected**.
+4. Verify: `curl http://127.0.0.1:8787/healthz` → `{"status":"ok"}`.
 
 ### Paths (Windows)
 
 | Path | Purpose |
 |------|---------|
 | `%APPDATA%\SuperGrokZed\config.toml` | Host, port, aliases, timeouts, `auth_mode` |
-| `%APPDATA%\SuperGrokZed\env` | Active-mode secrets |
+| `%APPDATA%\SuperGrokZed\env` | Active-mode secrets for the connector |
+| `%APPDATA%\SuperGrokZed\credentials\` | DPAPI-protected API key / OAuth tokens |
 | `%LOCALAPPDATA%\SuperGrokZed\Logs\` | Connector stdout/stderr |
 | Task Scheduler: `SuperGrokZedConnector` | Logon + restart-on-failure |
 
-**Quitting the tray app does not stop the connector.** Use **Stop** (or `supergrok-zed uninstall-windows-task`).
+**Quitting the tray app does not stop the connector.** Use **Stop** (or uninstall, which removes the task).
 
-See [`SuperGrokZedWindows/README.md`](SuperGrokZedWindows/README.md) for details.
+See [`SuperGrokZed.Windows/README.md`](SuperGrokZed.Windows/README.md) for details.
 
 ## Mac menu bar app
 

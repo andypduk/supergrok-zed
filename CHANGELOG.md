@@ -4,16 +4,21 @@
 
 ### Added
 
-- **Windows tray app** (`SuperGrokZedWindows/`): Start/Stop, API key and OAuth sign-in, settings, Credential Manager secrets, Task Scheduler persistence
-- **Windows executable** packaging (PyInstaller onedir + zip) via `scripts/build-exe.ps1`
-- GitHub Actions workflow to build Windows artifacts on `windows-latest`
+- **Windows .NET 8 WinForms tray app** (`SuperGrokZed.Windows/`) with working Settings UI
+- **Inno Setup installer** (`SuperGrok-for-Zed-1.0.0-windows-x64-setup.exe`) via `scripts/build-installer.ps1`
+- GitHub Actions workflow for the .NET installer on `windows-latest`
 - Platform-aware connector paths (`%APPDATA%\SuperGrokZed` on Windows)
 - Env-file credential loading (no bash `source` required)
 - CLI: `install-windows-task` / `uninstall-windows-task`
+- DPAPI-protected secret storage for the Windows app
+
+### Changed
+
+- Windows UI is **.NET-only**; the Python/pystray prototype is retained only for connector bundling
 
 ### Release assets
 
-- `SuperGrok-for-Zed-1.0.0-windows-x64.zip` — tray app + bundled connector
+- `SuperGrok-for-Zed-1.0.0-windows-x64-setup.exe` — full Windows installer
 
 ## [0.1.0] — 2026-07-20
 
