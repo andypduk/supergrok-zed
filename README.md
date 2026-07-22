@@ -16,16 +16,18 @@ It binds on `127.0.0.1:8787` by default, rewrites model **aliases** (e.g. `super
 
 CLI-only installs use **`api_key`** (default). OAuth sign-in is app-only in this version.
 
-**Prefer a tray UI on Windows?** See [Windows tray app](#windows-tray-app) — download the **v1.0.0** installer from [Releases](https://github.com/andypduk/supergrok-zed/releases).  
+**Prefer a tray UI on Windows?** See [Windows tray app](#windows-tray-app) — download the **v1.0.0-alpha** installer from [Releases](https://github.com/andypduk/supergrok-zed/releases) (**alpha — needs testing**).  
 **Prefer a menu bar UI on Mac?** See [Mac menu bar app](#mac-menu-bar-app) below.
 
 ## Install
 
-### Windows (recommended)
+### Windows (alpha — needs testing)
 
-1. Download **`SuperGrok-for-Zed-1.0.0-windows-x64-setup.exe`** from the [latest release](https://github.com/andypduk/supergrok-zed/releases/tag/v1.0.0) (or the Actions artifact while the release asset is updating).
+> **Alpha preview.** The Windows app and installer are early builds and need broader testing before a stable release. Please try them and [report issues](https://github.com/andypduk/supergrok-zed/issues).
+
+1. Download **`SuperGrok-for-Zed-1.0.0-windows-x64-setup.exe`** from the [v1.0.0-alpha release](https://github.com/andypduk/supergrok-zed/releases/tag/v1.0.0).
 2. Run the installer, then launch **SuperGrok for Zed** from the Start menu.
-3. Open **Settings → Account**, add an API key or sign in with xAI, then click **Start**.
+3. Open **Settings → Account**, add an API key or sign in with SuperGrok, then click **Start**.
 4. Point Zed at `http://127.0.0.1:8787/v1` (see [Zed setup](#zed-setup)).
 
 Details: [`SuperGrokZed.Windows/README.md`](SuperGrokZed.Windows/README.md).
@@ -195,11 +197,13 @@ Native **.NET 8 WinForms** tray app under [`SuperGrokZed.Windows/`](SuperGrokZed
 
 > The older Python/pystray prototype under `SuperGrokZedWindows/` is kept only for the connector bundle script used by the installer. Use the .NET app for day-to-day use — its Settings window is a real WinForms UI (the Python tray Settings path was unreliable on Windows).
 
-### Download (v1.0.0)
+### Download (v1.0.0-alpha)
 
-Get the Windows installer from GitHub Releases:
+> **Alpha.** This Windows build is a preview and **needs testing**. It is marked as a prerelease on GitHub.
 
-- **[SuperGrok-for-Zed-1.0.0-windows-x64-setup.exe](https://github.com/andypduk/supergrok-zed/releases/tag/v1.0.0)** (published when the .NET installer CI completes; until then use the Actions artifact)
+Get the installer from GitHub Releases:
+
+- **[SuperGrok-for-Zed-1.0.0-windows-x64-setup.exe](https://github.com/andypduk/supergrok-zed/releases/tag/v1.0.0)** (prerelease / alpha)
 
 Or build locally on Windows:
 
@@ -423,11 +427,13 @@ See repository metadata / project policy as applicable.
 
 Published builds are attached to [GitHub Releases](https://github.com/andypduk/supergrok-zed/releases).
 
-### Windows — v1.0.0 (.NET installer)
+### Windows — v1.0.0-alpha (.NET installer)
 
 | Asset | Description |
 |-------|-------------|
-| `SuperGrok-for-Zed-1.0.0-windows-x64-setup.exe` | Inno Setup installer (self-contained .NET tray app + bundled Python connector) |
+| `SuperGrok-for-Zed-1.0.0-windows-x64-setup.exe` | Inno Setup installer (self-contained .NET tray app + bundled Python connector) — **alpha / needs testing** |
+
+Published as a **GitHub prerelease**. Not yet a stable Windows channel.
 
 Build locally on Windows:
 
