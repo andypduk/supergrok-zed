@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.Versioning;
 using SuperGrokZed.Windows.Models;
 using SuperGrokZed.Windows.Services;
+using SuperGrokZed.Windows.UI;
 
 namespace SuperGrokZed.Windows.Forms;
 
@@ -10,139 +11,287 @@ public sealed class SettingsForm : Form
 {
     private readonly ServiceStore _store;
     private bool _loading;
-    private readonly TabControl _tabs = new() { Dock = DockStyle.Fill };
-    private readonly RadioButton _apiKeyMode = new() { Text = "API key (pay-per-token)", AutoSize = true };
-    private readonly RadioButton _oauthMode = new() { Text = "Subscription (OAuth)", AutoSize = true };
-    private readonly TextBox _apiKey = new() { UseSystemPasswordChar = true, Width = 360 };
-    private readonly Label _oauthStatus = new() { AutoSize = true };
-    private readonly NumericUpDown _port = new() { Minimum = 1, Maximum = 65535, Width = 100 };
-    private readonly TextBox _defaultModel = new() { Width = 280 };
+
+    private readonly Panel _sidebar = new() { Dock = DockStyle.Left, Width = 200, BackColor = UiTheme.Sidebar };
+    private readonly Panel _contentHost = new() { Dock = DockStyle.Fill, BackColor = UiTheme.Canvas, Padding = new Padding(28) };
+    private readonly Dictionary<string, Panel> _pages = new();
+    private readonly List<NavButton> _nav = new();
+
+    private ChoiceCard? _supergrokCard;
+    private ChoiceCard? _apiKeyCard;
+    private Panel? _supergrokPanel;
+    private Panel? _apiKeyPanel;
+    private readonly TextBox _apiKey = UiTheme.Field(password: true);
+    private readonly Label _oauthStatus = new() { AutoSize = true, Font = UiTheme.FontUi(10f, FontStyle.Bold) };
+    private readonly Label _oauthHint = UiTheme.Muted("");
+    private readonly Button _signInBtn = UiTheme.PrimaryButton("Continue with SuperGrok", 220);
+    private readonly Button _signOutBtn = UiTheme.SecondaryButton("Sign out", 110);
+    private readonly NumericUpDown _port = new()
+    {
+        Minimum = 1,
+        Maximum = 65535,
+        Width = 120,
+        Font = UiTheme.FontUi(10f),
+        BorderStyle = BorderStyle.FixedSingle,
+    };
+    private readonly TextBox _defaultModel = UiTheme.Field(320);
     private readonly TextBox _aliases = new()
     {
         Multiline = true,
         ScrollBars = ScrollBars.Vertical,
-        Height = 160,
-        Width = 420,
-        Font = new Font(FontFamily.GenericMonospace, 9f),
+        Height = 180,
+        Width = 440,
+        Font = new Font("Consolas", 9.5f),
+        BorderStyle = BorderStyle.FixedSingle,
+        BackColor = UiTheme.Surface,
     };
-    private readonly TextBox _upstream = new() { Width = 360 };
-    private readonly TextBox _reqTimeout = new() { Width = 100 };
-    private readonly TextBox _connTimeout = new() { Width = 100 };
-    private readonly TextBox _retries = new() { Width = 100 };
-    private readonly TextBox _logLevel = new() { Width = 100 };
-    private readonly CheckBox _logPrompts = new() { Text = "Log prompts", AutoSize = true };
+    private readonly TextBox _upstream = UiTheme.Field(360);
+    private readonly TextBox _reqTimeout = UiTheme.Field(120);
+    private readonly TextBox _connTimeout = UiTheme.Field(120);
+    private readonly TextBox _retries = UiTheme.Field(120);
+    private readonly TextBox _logLevel = UiTheme.Field(120);
+    private readonly CheckBox _logPrompts = new()
+    {
+        Text = "Log prompts to connector output",
+        AutoSize = true,
+        Font = UiTheme.FontUi(9.75f),
+        ForeColor = UiTheme.TextPrimary,
+    };
 
     public SettingsForm(ServiceStore store)
     {
         _store = store;
-        Text = "SuperGrok for Zed — Settings";
+        Text = "Settings · SuperGrok for Zed";
         StartPosition = FormStartPosition.CenterScreen;
-        MinimumSize = new Size(540, 480);
-        Size = new Size(560, 500);
+        Size = new Size(780, 580);
+        MinimumSize = new Size(720, 520);
         FormBorderStyle = FormBorderStyle.Sizable;
         MaximizeBox = false;
         ShowInTaskbar = true;
+        UiTheme.StyleForm(this);
 
-        Controls.Add(_tabs);
-        BuildAccountTab();
-        BuildGeneralTab();
-        BuildModelsTab();
-        BuildAdvancedTab();
-        BuildAboutTab();
+        BuildShell();
+        BuildAccountPage();
+        BuildGeneralPage();
+        BuildModelsPage();
+        BuildAdvancedPage();
+        BuildAboutPage();
+        ShowPage("Account");
         LoadFromStore();
     }
 
     public void Reload() => LoadFromStore();
 
-    private void BuildAccountTab()
+    private void BuildShell()
     {
-        var page = new TabPage("Account");
-        var panel = new FlowLayoutPanel
+        var brand = new Label
         {
-            Dock = DockStyle.Fill,
+            Text = "SuperGrok for Zed",
+            ForeColor = Color.White,
+            Font = UiTheme.FontUi(11f, FontStyle.Bold),
+            AutoSize = true,
+            Location = new Point(20, 22),
+        };
+        var brandSub = new Label
+        {
+            Text = "Settings",
+            ForeColor = UiTheme.SidebarMuted,
+            Font = UiTheme.FontUi(9f),
+            AutoSize = true,
+            Location = new Point(20, 46),
+        };
+        _sidebar.Controls.Add(brand);
+        _sidebar.Controls.Add(brandSub);
+
+        var navHost = new Panel
+        {
+            Location = new Point(0, 88),
+            Width = 200,
+            Height = 320,
+            BackColor = UiTheme.Sidebar,
+        };
+        var names = new[] { "Account", "General", "Models", "Advanced", "About" };
+        // DockStyle.Top stacks in reverse add-order; add bottom-up.
+        for (var i = names.Length - 1; i >= 0; i--)
+        {
+            var name = names[i];
+            var btn = new NavButton(name);
+            btn.Click += (_, _) => ShowPage(name);
+            _nav.Insert(0, btn);
+            navHost.Controls.Add(btn);
+        }
+
+        _sidebar.Controls.Add(navHost);
+        Controls.Add(_contentHost);
+        Controls.Add(_sidebar);
+    }
+
+    private void ShowPage(string name)
+    {
+        foreach (var btn in _nav)
+            btn.SetActive(btn.Text == name);
+        _contentHost.Controls.Clear();
+        if (_pages.TryGetValue(name, out var page))
+        {
+            page.Dock = DockStyle.Fill;
+            _contentHost.Controls.Add(page);
+        }
+    }
+
+    private Panel Page(string key)
+    {
+        var p = new Panel
+        {
+            AutoScroll = true,
+            BackColor = UiTheme.Canvas,
+            Padding = new Padding(4),
+        };
+        _pages[key] = p;
+        return p;
+    }
+
+    private void BuildAccountPage()
+    {
+        var page = Page("Account");
+        var stack = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            AutoSize = true,
             FlowDirection = FlowDirection.TopDown,
             WrapContents = false,
-            AutoScroll = true,
-            Padding = new Padding(12),
+            Width = 520,
         };
 
-        panel.Controls.Add(new Label { Text = "Authentication mode", AutoSize = true });
-        _apiKeyMode.CheckedChanged += async (_, _) =>
-        {
-            if (_loading || !_apiKeyMode.Checked)
-                return;
-            await _store.SetAuthModeAsync(AuthMode.ApiKey);
-        };
-        _oauthMode.CheckedChanged += async (_, _) =>
-        {
-            if (_loading || !_oauthMode.Checked)
-                return;
-            await _store.SetAuthModeAsync(AuthMode.OAuth);
-        };
-        panel.Controls.Add(_apiKeyMode);
-        panel.Controls.Add(_oauthMode);
-        panel.Controls.Add(new Label { Text = "xAI API key", AutoSize = true, Margin = new Padding(0, 12, 0, 0) });
-        panel.Controls.Add(_apiKey);
+        stack.Controls.Add(UiTheme.Heading("How do you want to use SuperGrok?"));
+        stack.Controls.Add(UiTheme.Muted(
+            "Pick one. SuperGrok uses your X / xAI subscription. A developer API key bills separately per token."));
 
-        var keyButtons = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
-        var saveKey = new Button { Text = "Save API key", AutoSize = true };
-        saveKey.Click += async (_, _) => await SaveApiKeyAsync();
-        var clearKey = new Button { Text = "Clear API key", AutoSize = true };
-        clearKey.Click += (_, _) =>
-        {
-            _store.Credentials.DeleteApiKey();
-            _store.RewriteEnvFromCredentials();
-            _apiKey.Text = "";
-            LoadFromStore();
-        };
-        keyButtons.Controls.Add(saveKey);
-        keyButtons.Controls.Add(clearKey);
-        panel.Controls.Add(keyButtons);
+        _supergrokCard = new ChoiceCard(
+            "SuperGrok plan",
+            "Sign in with your xAI account and use SuperGrok or X Premium in Zed.",
+            "RECOMMENDED");
+        _apiKeyCard = new ChoiceCard(
+            "Developer API key",
+            "Paste a key from console.x.ai. Pay-per-token — separate from SuperGrok.",
+            "ADVANCED");
+        _supergrokCard.Width = 520;
+        _apiKeyCard.Width = 520;
+        _supergrokCard.Selected += async (_, _) => await SelectModeAsync(AuthMode.OAuth);
+        _apiKeyCard.Selected += async (_, _) => await SelectModeAsync(AuthMode.ApiKey);
 
-        panel.Controls.Add(new Label
+        _supergrokPanel = BuildSuperGrokDetail();
+        _apiKeyPanel = BuildApiKeyDetail();
+
+        stack.Controls.Add(_supergrokCard);
+        stack.Controls.Add(_supergrokPanel);
+        stack.Controls.Add(_apiKeyCard);
+        stack.Controls.Add(_apiKeyPanel);
+        page.Controls.Add(stack);
+    }
+
+    private Panel BuildSuperGrokDetail()
+    {
+        var card = UiTheme.Card();
+        card.Width = 520;
+        card.Height = 168;
+        var title = new Label
         {
-            Text = "Subscription",
+            Text = "Sign in to SuperGrok",
             AutoSize = true,
-            Margin = new Padding(0, 16, 0, 0),
-            Font = new Font(Font, FontStyle.Bold),
-        });
-        panel.Controls.Add(_oauthStatus);
-        var oauthButtons = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
-        var signIn = new Button { Text = "Sign in with xAI…", AutoSize = true };
-        signIn.Click += async (_, _) => await SignInAsync();
-        var signOut = new Button { Text = "Sign out", AutoSize = true };
-        signOut.Click += async (_, _) =>
+            Font = UiTheme.FontUi(11f, FontStyle.Bold),
+            Location = new Point(20, 16),
+        };
+        _oauthStatus.Location = new Point(20, 46);
+        _oauthHint.Location = new Point(20, 72);
+        _oauthHint.MaximumSize = new Size(460, 0);
+        _oauthHint.Text = "Opens your browser to auth.x.ai. We’ll use that session for the local Zed connector.";
+
+        _signInBtn.Location = new Point(20, 112);
+        _signInBtn.Click += async (_, _) => await SignInAsync();
+        _signOutBtn.Location = new Point(252, 112);
+        _signOutBtn.Click += async (_, _) =>
         {
             _store.Credentials.DeleteOAuthTokens();
             _store.RewriteEnvFromCredentials();
             LoadFromStore();
             await Task.CompletedTask;
         };
-        oauthButtons.Controls.Add(signIn);
-        oauthButtons.Controls.Add(signOut);
-        panel.Controls.Add(oauthButtons);
 
-        page.Controls.Add(panel);
-        _tabs.TabPages.Add(page);
+        card.Controls.Add(title);
+        card.Controls.Add(_oauthStatus);
+        card.Controls.Add(_oauthHint);
+        card.Controls.Add(_signInBtn);
+        card.Controls.Add(_signOutBtn);
+        return card;
     }
 
-    private void BuildGeneralTab()
+    private Panel BuildApiKeyDetail()
     {
-        var page = new TabPage("General");
-        var panel = new TableLayoutPanel
+        var card = UiTheme.Card();
+        card.Width = 520;
+        card.Height = 168;
+        var title = new Label
         {
-            Dock = DockStyle.Fill,
-            ColumnCount = 2,
-            Padding = new Padding(12),
+            Text = "API key",
             AutoSize = true,
+            Font = UiTheme.FontUi(11f, FontStyle.Bold),
+            Location = new Point(20, 16),
         };
-        panel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        panel.Controls.Add(new Label { Text = "Host (locked)", AutoSize = true }, 0, 0);
-        panel.Controls.Add(new TextBox { Text = "127.0.0.1", ReadOnly = true, Width = 160 }, 1, 0);
-        panel.Controls.Add(new Label { Text = "Port", AutoSize = true }, 0, 1);
-        panel.Controls.Add(_port, 1, 1);
-        var save = new Button { Text = "Save", AutoSize = true };
+        var hint = UiTheme.Muted("From console.x.ai · stored securely on this PC · not written into Zed");
+        hint.Location = new Point(20, 44);
+        _apiKey.Location = new Point(20, 72);
+        _apiKey.Width = 460;
+
+        var save = UiTheme.PrimaryButton("Save key", 120);
+        save.Location = new Point(20, 116);
+        save.Click += async (_, _) => await SaveApiKeyAsync();
+        var clear = UiTheme.SecondaryButton("Clear", 90);
+        clear.Location = new Point(152, 116);
+        clear.Click += (_, _) =>
+        {
+            _store.Credentials.DeleteApiKey();
+            _store.RewriteEnvFromCredentials();
+            _apiKey.Text = "";
+            LoadFromStore();
+        };
+        var openConsole = UiTheme.SecondaryButton("Open console.x.ai", 150);
+        openConsole.Location = new Point(254, 116);
+        openConsole.Click += (_, _) =>
+            Process.Start(new ProcessStartInfo { FileName = "https://console.x.ai", UseShellExecute = true });
+
+        card.Controls.Add(title);
+        card.Controls.Add(hint);
+        card.Controls.Add(_apiKey);
+        card.Controls.Add(save);
+        card.Controls.Add(clear);
+        card.Controls.Add(openConsole);
+        return card;
+    }
+
+    private void BuildGeneralPage()
+    {
+        var page = Page("General");
+        var stack = Stack();
+        stack.Controls.Add(UiTheme.Heading("General"));
+        stack.Controls.Add(UiTheme.Muted("The connector listens only on your machine."));
+
+        var card = UiTheme.Card();
+        card.Width = 520;
+        card.Height = 160;
+        var hostLabel = FieldLabel("Host", 20, 18);
+        var host = UiTheme.Field(200);
+        host.Text = "127.0.0.1";
+        host.ReadOnly = true;
+        host.Location = new Point(20, 42);
+        var portLabel = FieldLabel("Port", 20, 86);
+        _port.Location = new Point(20, 110);
+        card.Controls.Add(hostLabel);
+        card.Controls.Add(host);
+        card.Controls.Add(portLabel);
+        card.Controls.Add(_port);
+        stack.Controls.Add(card);
+
+        var save = UiTheme.PrimaryButton("Save", 120);
         save.Click += async (_, _) =>
         {
             _store.Config.Port = (int)_port.Value;
@@ -155,32 +304,31 @@ public sealed class SettingsForm : Form
 
             MessageBox.Show(this, "Saved.", "General", MessageBoxButtons.OK, MessageBoxIcon.Information);
         };
-        panel.Controls.Add(save, 0, 2);
-        page.Controls.Add(panel);
-        _tabs.TabPages.Add(page);
+        stack.Controls.Add(save);
+        page.Controls.Add(stack);
     }
 
-    private void BuildModelsTab()
+    private void BuildModelsPage()
     {
-        var page = new TabPage("Models");
-        var panel = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            FlowDirection = FlowDirection.TopDown,
-            WrapContents = false,
-            AutoScroll = true,
-            Padding = new Padding(12),
-        };
-        panel.Controls.Add(new Label { Text = "Default model", AutoSize = true });
-        panel.Controls.Add(_defaultModel);
-        panel.Controls.Add(new Label
-        {
-            Text = "Aliases (name = upstream)",
-            AutoSize = true,
-            Margin = new Padding(0, 12, 0, 0),
-        });
-        panel.Controls.Add(_aliases);
-        var save = new Button { Text = "Save", AutoSize = true };
+        var page = Page("Models");
+        var stack = Stack();
+        stack.Controls.Add(UiTheme.Heading("Models"));
+        stack.Controls.Add(UiTheme.Muted("Aliases map friendly names in Zed to upstream xAI model IDs."));
+
+        var card = UiTheme.Card();
+        card.Width = 520;
+        card.Height = 300;
+        var dm = FieldLabel("Default model", 20, 16);
+        _defaultModel.Location = new Point(20, 40);
+        var al = FieldLabel("Aliases", 20, 88);
+        _aliases.Location = new Point(20, 112);
+        card.Controls.Add(dm);
+        card.Controls.Add(_defaultModel);
+        card.Controls.Add(al);
+        card.Controls.Add(_aliases);
+        stack.Controls.Add(card);
+
+        var save = UiTheme.PrimaryButton("Save", 120);
         save.Click += (_, _) =>
         {
             _store.Config.DefaultModel = string.IsNullOrWhiteSpace(_defaultModel.Text)
@@ -201,39 +349,40 @@ public sealed class SettingsForm : Form
             _store.SaveConfig(_store.Config);
             MessageBox.Show(this, "Saved.", "Models", MessageBoxButtons.OK, MessageBoxIcon.Information);
         };
-        panel.Controls.Add(save);
-        page.Controls.Add(panel);
-        _tabs.TabPages.Add(page);
+        stack.Controls.Add(save);
+        page.Controls.Add(stack);
     }
 
-    private void BuildAdvancedTab()
+    private void BuildAdvancedPage()
     {
-        var page = new TabPage("Advanced");
-        var panel = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            ColumnCount = 2,
-            Padding = new Padding(12),
-            AutoScroll = true,
-        };
-        panel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        var page = Page("Advanced");
+        var stack = Stack();
+        stack.Controls.Add(UiTheme.Heading("Advanced"));
+        stack.Controls.Add(UiTheme.Muted("Timeouts, upstream URL, and local log folders."));
 
-        void Row(int r, string label, Control control)
+        var card = UiTheme.Card();
+        card.Width = 520;
+        card.Height = 280;
+        int y = 16;
+        void Row(string label, Control field)
         {
-            panel.Controls.Add(new Label { Text = label, AutoSize = true }, 0, r);
-            panel.Controls.Add(control, 1, r);
+            card.Controls.Add(FieldLabel(label, 20, y));
+            y += 22;
+            field.Location = new Point(20, y);
+            card.Controls.Add(field);
+            y += 40;
         }
 
-        Row(0, "Upstream URL", _upstream);
-        Row(1, "Request timeout (s)", _reqTimeout);
-        Row(2, "Connect timeout (s)", _connTimeout);
-        Row(3, "Max retries", _retries);
-        Row(4, "Log level", _logLevel);
-        panel.Controls.Add(_logPrompts, 0, 5);
-        panel.SetColumnSpan(_logPrompts, 2);
+        Row("Upstream URL", _upstream);
+        Row("Request timeout (seconds)", _reqTimeout);
+        Row("Connect timeout (seconds)", _connTimeout);
+        Row("Max retries", _retries);
+        Row("Log level", _logLevel);
+        _logPrompts.Location = new Point(20, y);
+        card.Controls.Add(_logPrompts);
+        stack.Controls.Add(card);
 
-        var save = new Button { Text = "Save", AutoSize = true };
+        var save = UiTheme.PrimaryButton("Save", 120);
         save.Click += async (_, _) =>
         {
             if (!double.TryParse(_reqTimeout.Text, out var rt) ||
@@ -262,9 +411,9 @@ public sealed class SettingsForm : Form
 
             MessageBox.Show(this, "Saved.", "Advanced", MessageBoxButtons.OK, MessageBoxIcon.Information);
         };
-        panel.Controls.Add(save, 0, 6);
+        stack.Controls.Add(save);
 
-        var revealConfig = new Button { Text = "Reveal config folder", AutoSize = true };
+        var revealConfig = UiTheme.SecondaryButton("Reveal config folder", 180);
         revealConfig.Click += (_, _) =>
         {
             Directory.CreateDirectory(AppPaths.ConfigDirectory);
@@ -275,9 +424,7 @@ public sealed class SettingsForm : Form
                 UseShellExecute = true,
             });
         };
-        panel.Controls.Add(revealConfig, 0, 7);
-
-        var revealLogs = new Button { Text = "Reveal logs folder", AutoSize = true };
+        var revealLogs = UiTheme.SecondaryButton("Reveal logs folder", 160);
         revealLogs.Click += (_, _) =>
         {
             Directory.CreateDirectory(AppPaths.LogsDirectory);
@@ -288,43 +435,78 @@ public sealed class SettingsForm : Form
                 UseShellExecute = true,
             });
         };
-        panel.Controls.Add(revealLogs, 0, 8);
-
-        page.Controls.Add(panel);
-        _tabs.TabPages.Add(page);
+        var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 8, 0, 0) };
+        row.Controls.Add(revealConfig);
+        row.Controls.Add(revealLogs);
+        stack.Controls.Add(row);
+        page.Controls.Add(stack);
     }
 
-    private void BuildAboutTab()
+    private void BuildAboutPage()
     {
-        var page = new TabPage("About");
-        var panel = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            FlowDirection = FlowDirection.TopDown,
-            WrapContents = false,
-            Padding = new Padding(12),
-        };
-        panel.Controls.Add(new Label
-        {
-            Text = "SuperGrok for Zed",
-            AutoSize = true,
-            Font = new Font(Font.FontFamily, 14, FontStyle.Bold),
-        });
-        panel.Controls.Add(new Label
+        var page = Page("About");
+        var stack = Stack();
+        stack.Controls.Add(UiTheme.Heading("SuperGrok for Zed"));
+        stack.Controls.Add(new Label
         {
             Text = $"Version {typeof(SettingsForm).Assembly.GetName().Version?.ToString(3) ?? "1.0.0"}",
             AutoSize = true,
+            Font = UiTheme.FontUi(10f),
+            ForeColor = UiTheme.TextSecondary,
+            Margin = new Padding(0, 0, 0, 12),
         });
-        panel.Controls.Add(new Label
+        stack.Controls.Add(UiTheme.Muted(
+            "A local OpenAI-compatible connector so Zed can use your SuperGrok plan or an xAI API key."));
+        stack.Controls.Add(UiTheme.Muted("Author: Andy Dennis · License: MIT"));
+        var github = UiTheme.SecondaryButton("Open GitHub", 140);
+        github.Click += (_, _) =>
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "https://github.com/andypduk/supergrok-zed",
+                UseShellExecute = true,
+            });
+        stack.Controls.Add(github);
+        page.Controls.Add(stack);
+    }
+
+    private static FlowLayoutPanel Stack() =>
+        new()
         {
-            Text = "Native Windows tray app (.NET) for the local xAI / SuperGrok connector.",
+            Dock = DockStyle.Top,
             AutoSize = true,
-            Margin = new Padding(0, 8, 0, 8),
-        });
-        panel.Controls.Add(new Label { Text = "Author: Andy Dennis", AutoSize = true });
-        panel.Controls.Add(new Label { Text = "License: MIT", AutoSize = true });
-        page.Controls.Add(panel);
-        _tabs.TabPages.Add(page);
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            Width = 540,
+        };
+
+    private static Label FieldLabel(string text, int x, int y) =>
+        new()
+        {
+            Text = text,
+            AutoSize = true,
+            Font = UiTheme.FontUi(9f, FontStyle.Bold),
+            ForeColor = UiTheme.TextSecondary,
+            Location = new Point(x, y),
+        };
+
+    private async Task SelectModeAsync(AuthMode mode)
+    {
+        if (_loading)
+            return;
+        ApplyModeUi(mode);
+        await _store.SetAuthModeAsync(mode);
+        LoadFromStore();
+    }
+
+    private void ApplyModeUi(AuthMode mode)
+    {
+        var oauth = mode == AuthMode.OAuth;
+        _supergrokCard?.SetSelected(oauth);
+        _apiKeyCard?.SetSelected(!oauth);
+        if (_supergrokPanel is not null)
+            _supergrokPanel.Visible = oauth;
+        if (_apiKeyPanel is not null)
+            _apiKeyPanel.Visible = !oauth;
     }
 
     private void LoadFromStore()
@@ -333,10 +515,26 @@ public sealed class SettingsForm : Form
         try
         {
             _store.ReloadFromDisk();
-            _apiKeyMode.Checked = _store.Config.AuthMode == AuthMode.ApiKey;
-            _oauthMode.Checked = _store.Config.AuthMode == AuthMode.OAuth;
+            ApplyModeUi(_store.Config.AuthMode);
             _apiKey.Text = _store.Credentials.LoadApiKey() ?? "";
-            _oauthStatus.Text = _store.HasOAuthSession ? "Signed in" : "Not signed in";
+
+            if (_store.HasOAuthSession)
+            {
+                _oauthStatus.Text = "Signed in to SuperGrok";
+                _oauthStatus.ForeColor = UiTheme.Success;
+                _oauthHint.Text = "Your SuperGrok / X Premium session is ready for the local connector.";
+                _signInBtn.Text = "Sign in again";
+                _signOutBtn.Visible = true;
+            }
+            else
+            {
+                _oauthStatus.Text = "Not signed in";
+                _oauthStatus.ForeColor = UiTheme.TextSecondary;
+                _oauthHint.Text = "Opens your browser to auth.x.ai. Use the same account as SuperGrok or X Premium.";
+                _signInBtn.Text = "Continue with SuperGrok";
+                _signOutBtn.Visible = false;
+            }
+
             _port.Value = Math.Clamp(_store.Config.Port, 1, 65535);
             _defaultModel.Text = _store.Config.DefaultModel;
             _aliases.Text = string.Join(
@@ -382,7 +580,9 @@ public sealed class SettingsForm : Form
 
     private async Task SignInAsync()
     {
-        _oauthStatus.Text = "Waiting for browser sign-in…";
+        _oauthStatus.Text = "Waiting for browser…";
+        _oauthStatus.ForeColor = UiTheme.Warning;
+        _signInBtn.Enabled = false;
         try
         {
             var tokens = await XaiOAuthClient.SignInAsync().ConfigureAwait(true);
@@ -395,15 +595,21 @@ public sealed class SettingsForm : Form
                 await _store.StartAsync();
             }
 
-            MessageBox.Show(this, "Signed in with xAI.", "Sign in",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this,
+                "You’re signed in with SuperGrok.\n\nStart the connector from the home window or tray when you’re ready.",
+                "SuperGrok",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "Sign in",
+            MessageBox.Show(this, ex.Message, "SuperGrok sign-in",
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
-
-        LoadFromStore();
+        finally
+        {
+            _signInBtn.Enabled = true;
+            LoadFromStore();
+        }
     }
 }
