@@ -16,7 +16,7 @@ It binds on `127.0.0.1:8787` by default, rewrites model **aliases** (e.g. `super
 
 CLI-only installs use **`api_key`** (default). OAuth sign-in is app-only in this version.
 
-**Prefer a tray UI on Windows?** See [Windows tray app](#windows-tray-app) — download the **v1.0.0** exe from [Releases](https://github.com/andypduk/supergrok-zed/releases).  
+**Prefer a tray UI on Windows?** See [Windows tray app](#windows-tray-app) — download the **v1.0.0** installer from [Releases](https://github.com/andypduk/supergrok-zed/releases).  
 **Prefer a menu bar UI on Mac?** See [Mac menu bar app](#mac-menu-bar-app) below.
 
 ## Install
@@ -423,20 +423,20 @@ See repository metadata / project policy as applicable.
 
 Published builds are attached to [GitHub Releases](https://github.com/andypduk/supergrok-zed/releases).
 
-### Windows — v1.0.0
+### Windows — v1.0.0 (.NET installer)
 
 | Asset | Description |
 |-------|-------------|
-| [`SuperGrok-for-Zed-1.0.0-windows-x64.zip`](https://github.com/andypduk/supergrok-zed/releases/tag/v1.0.0) | Tray app exe + bundled Python connector |
+| `SuperGrok-for-Zed-1.0.0-windows-x64-setup.exe` | Inno Setup installer (self-contained .NET tray app + bundled Python connector) |
 
-Build locally:
+Build locally on Windows:
 
 ```powershell
-cd SuperGrokZedWindows
-powershell -ExecutionPolicy Bypass -File scripts/build-exe.ps1
+cd SuperGrokZed.Windows
+powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1
 ```
 
-CI: [`.github/workflows/windows-exe.yml`](.github/workflows/windows-exe.yml) on `windows-latest`.
+CI: [`.github/workflows/windows-dotnet-installer.yml`](.github/workflows/windows-dotnet-installer.yml) on `windows-latest`.
 
 ### macOS — Developer ID + notarized DMG
 
