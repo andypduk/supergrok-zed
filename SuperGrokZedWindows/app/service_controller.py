@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 
 from app.models import ConnectorConfig, is_windows, logs_dir
+from app.runtime_paths import app_root, find_connector_root
 
 TASK_NAME = "SuperGrokZedConnector"
 
@@ -21,27 +22,22 @@ class ServiceController:
     def __init__(
         self,
         *,
-        app_root: Path | None = None,
+        app_root_path: Path | None = None,
         connector_root: Path | None = None,
     ) -> None:
         # SuperGrokZedWindows/ when running from source; install dir when frozen.
-        self.app_root = app_root or Path(__file__).resolve().parents[1]
+        self.app_root = app_root_path or app_root()
         self._connector_root = connector_root
 
     def connector_root(self) -> Path:
         if self._connector_root is not None:
             return self._connector_root
-        candidates = [
-            self.app_root / "Resources" / "connector",
-            self.app_root / "connector",
-            # Dev: use repo venv / system python — no bundled tree required.
-        ]
-        for path in candidates:
-            if path.is_dir():
-                return path
+        found = find_connector_root(self.app_root)
+        if found is not None:
+            return found
         raise ServiceError(
             "Bundled connector is missing. Run scripts/bundle-connector.ps1 "
-            "to place Resources/connector, then rebuild."
+            "(or scripts/build-exe.ps1) to place Resources/connector next to the app."
         )
 
     def bundled_serve_command(self) -> tuple[str, list[str]]:

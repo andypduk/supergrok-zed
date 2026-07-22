@@ -1,0 +1,51 @@
+name: Build Windows executable
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - "cursor/windows-*"
+    paths:
+      - "SuperGrokZedWindows/**"
+      - "src/supergrok_zed/**"
+      - "pyproject.toml"
+      - ".github/workflows/windows-exe.yml"
+  pull_request:
+    paths:
+      - "SuperGrokZedWindows/**"
+      - "src/supergrok_zed/**"
+      - "pyproject.toml"
+      - ".github/workflows/windows-exe.yml"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Build executable
+        shell: pwsh
+        run: |
+          Set-Location SuperGrokZedWindows
+          powershell -ExecutionPolicy Bypass -File scripts/build-exe.ps1
+
+      - name: Upload zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SuperGrok-for-Zed-windows-x64
+          path: SuperGrokZedWindows/dist/SuperGrok-for-Zed-windows-x64.zip
+          if-no-files-found: error
+
+      - name: Upload onedir artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SuperGrok-for-Zed-windows-onedir
+          path: SuperGrokZedWindows/dist/SuperGrok for Zed/
+          if-no-files-found: error

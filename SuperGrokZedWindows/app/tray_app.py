@@ -148,9 +148,12 @@ class TrayApplication:
 
 
 def run_tray_app() -> None:
-    # Prefer bundled connector on PATH when present.
-    resources = Path(__file__).resolve().parents[1] / "Resources" / "connector"
-    scripts = resources / "Scripts"
-    if scripts.is_dir():
-        os.environ["PATH"] = str(scripts) + os.pathsep + os.environ.get("PATH", "")
+    from app.runtime_paths import find_connector_root
+
+    # Prefer bundled connector Scripts/ on PATH when present.
+    resources = find_connector_root()
+    if resources is not None:
+        scripts = resources / "Scripts"
+        if scripts.is_dir():
+            os.environ["PATH"] = str(scripts) + os.pathsep + os.environ.get("PATH", "")
     TrayApplication().run()

@@ -182,10 +182,21 @@ You can keep Zed’s built-in **`x_ai`** provider (e.g. `grok-4.3`, Grok Build) 
 
 Native **SuperGrok for Zed** system tray app under [`SuperGrokZedWindows/`](SuperGrokZedWindows/). It supports **Sign in with xAI** (SuperGrok / X Premium OAuth) or an **API key**, stores secrets in **Windows Credential Manager**, edits `%APPDATA%\SuperGrokZed\config.toml`, and starts/stops a **Task Scheduler** task that runs a **bundled** Python connector.
 
+### Windows executable
+
+On a Windows machine (or via the GitHub Actions workflow):
+
+```powershell
+cd SuperGrokZedWindows
+powershell -ExecutionPolicy Bypass -File scripts/build-exe.ps1
+# → dist/SuperGrok for Zed/SuperGrok for Zed.exe
+# → dist/SuperGrok-for-Zed-windows-x64.zip
+```
+
 ### Prerequisites
 
 - **Windows 10/11**
-- [**uv**](https://github.com/astral-sh/uv)
+- [**uv**](https://github.com/astral-sh/uv) (build only; the packaged exe is self-contained)
 
 ### Build and run (dev)
 

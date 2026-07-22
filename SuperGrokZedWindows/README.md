@@ -8,9 +8,31 @@ It mirrors the [macOS menu bar app](../SuperGrokZedApp/): API key or OAuth sign-
 
 - Windows 10/11
 - [uv](https://github.com/astral-sh/uv)
-- Python 3.12+ (uv can install it)
+- Python 3.12+ (uv can install it) — only needed to *build*; the packaged exe is self-contained
 
-## Dev run
+## Windows executable (recommended)
+
+Build a double-clickable tray app (onedir + zip) on Windows:
+
+```powershell
+cd SuperGrokZedWindows
+powershell -ExecutionPolicy Bypass -File scripts/build-exe.ps1
+```
+
+Output:
+
+| Artifact | Path |
+|----------|------|
+| Exe | `dist/SuperGrok for Zed/SuperGrok for Zed.exe` |
+| Zip | `dist/SuperGrok-for-Zed-windows-x64.zip` |
+
+The build also bundles `Resources/connector/` (standalone CPython + connector package) next to the exe so Task Scheduler can run the proxy without a system Python install.
+
+CI: GitHub Actions workflow [`.github/workflows/windows-exe.yml`](../.github/workflows/windows-exe.yml) builds the same artifacts on `windows-latest` (download from the Actions run).
+
+Unzip anywhere and run **SuperGrok for Zed.exe**. Quitting the tray does **not** stop the connector — use **Stop** in the menu.
+
+## Dev run (from source)
 
 From this directory:
 
@@ -27,14 +49,14 @@ uv pip install -e ".[dev]"
 python -m app
 ```
 
-## Bundle the connector (for distribution)
+## Bundle the connector only
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/bundle-connector.ps1
 # → Resources/connector/
 ```
 
-The tray app prefers `Resources/connector/Scripts/python.exe -m supergrok_zed serve`. Without a bundle it falls back to the current interpreter (dev mode).
+`build-exe.ps1` runs this automatically. Without a bundle, source runs fall back to the current interpreter (dev mode).
 
 ## Paths
 
@@ -59,3 +81,4 @@ supergrok-zed uninstall-windows-task
 - Quitting the tray app does **not** stop the connector (same as macOS).
 - Host is locked to `127.0.0.1` in the UI.
 - Secrets use Windows Credential Manager via `keyring`; the env file is still written so the connector can refresh OAuth tokens.
+- The packaged exe is **windowed** (no console). Check `%LOCALAPPDATA%\SuperGrokZed\Logs\` if Start fails.

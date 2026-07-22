@@ -69,3 +69,27 @@ def test_parse_callback():
         "xyz",
     )
     assert parse_callback_path("/nope") is None
+
+
+def test_runtime_paths_source(tmp_path: Path, monkeypatch):
+    from app import runtime_paths
+
+    monkeypatch.setattr(runtime_paths, "is_frozen", lambda: False)
+    root = runtime_paths.app_root()
+    assert root.name == "SuperGrokZedWindows"
+
+    connector = tmp_path / "Resources" / "connector"
+    connector.mkdir(parents=True)
+    assert runtime_paths.find_connector_root(tmp_path) == connector
+    assert runtime_paths.find_connector_root(tmp_path / "missing") is None
+
+
+def test_runtime_paths_frozen(tmp_path: Path, monkeypatch):
+    from app import runtime_paths
+
+    exe = tmp_path / "SuperGrok for Zed.exe"
+    exe.write_text("", encoding="utf-8")
+    monkeypatch.setattr(runtime_paths, "is_frozen", lambda: True)
+    monkeypatch.setattr(runtime_paths.sys, "executable", str(exe))
+    assert runtime_paths.app_root() == tmp_path
+

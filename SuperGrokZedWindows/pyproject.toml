@@ -18,6 +18,10 @@ dependencies = [
 dev = [
   "pytest>=8.0",
 ]
+build = [
+  "pyinstaller>=6.0",
+  "pytest>=8.0",
+]
 
 [project.scripts]
 supergrok-zed-windows = "app.__main__:main"
