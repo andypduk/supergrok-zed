@@ -85,3 +85,16 @@ Must-have (MVP): tray status, Start/Stop, health poll, adopt running connector, 
 - On Windows: Start → Connected → `/healthz` ok; Quit tray → connector still up; Stop → down
 - OAuth PKCE loopback on `127.0.0.1:56121` works
 - Linux CI: Python connector tests + Windows app unit tests for paths/TOML/task XML/OAuth parse pass without a GUI
+- Windows CI / local: `scripts/build-exe.ps1` produces `dist/SuperGrok for Zed/SuperGrok for Zed.exe` plus zip, with `Resources/connector` beside the exe
+
+## 8. Windows executable packaging
+
+| Decision | Choice |
+|----------|--------|
+| Packager | PyInstaller 6 (onedir, windowed) |
+| Build script | `SuperGrokZedWindows/scripts/build-exe.ps1` |
+| Spec | `SuperGrokZedWindows/SuperGrokZed.spec` |
+| Connector | Copied next to the exe under `Resources/connector/` (not inside `_internal`) so Task Scheduler paths stay stable |
+| CI | `.github/workflows/windows-exe.yml` on `windows-latest` uploads zip + onedir artifacts |
+
+Frozen path resolution: `app/runtime_paths.py` uses `sys.executable`’s directory when `sys.frozen` is set.
