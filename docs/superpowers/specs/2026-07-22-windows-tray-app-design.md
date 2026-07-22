@@ -19,8 +19,10 @@ Ship a native-feeling **Windows system tray app** that mirrors the macOS menu ba
 
 | Decision | Choice |
 |----------|--------|
-| UI stack | Python + `pystray` + `tkinter` (same language as connector; buildable without Windows Desktop SDK on Linux CI for logic tests) |
-| Repo layout | `SuperGrokZedWindows/` sibling to `SuperGrokZedApp/` |
+| UI stack | **.NET 8 WinForms** (Windows-only); Python/pystray prototype deprecated for Settings reliability |
+| Repo layout | `SuperGrokZed.Windows/` (app) + `SuperGrokZedWindows/scripts/bundle-connector.ps1` (connector bundle) |
+| Packaging | Inno Setup installer (`*-windows-x64-setup.exe`), self-contained .NET publish |
+| Secrets | DPAPI-protected files under `%APPDATA%\SuperGrokZed\credentials\` |
 | Service lifecycle | Per-user **Task Scheduler** task (`SuperGrokZedConnector`), RunAtLogon + restart on failure |
 | Secrets | Windows Credential Manager via `keyring`; env file still written for connector refresh path |
 | Config path (Windows) | `%APPDATA%\SuperGrokZed\config.toml` and `env` |
