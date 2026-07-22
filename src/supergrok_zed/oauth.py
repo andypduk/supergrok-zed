@@ -10,6 +10,7 @@ from typing import Any
 import httpx
 
 from supergrok_zed.config import Settings, default_env_file_path
+from supergrok_zed.paths import harden_private_file
 
 log = logging.getLogger("supergrok_zed.oauth")
 
@@ -37,14 +38,14 @@ def write_oauth_env_file(
         f"XAI_TOKEN_EXPIRES_AT={_bash_single_quote(str(int(expires_at)))}\n"
     )
     path.write_text(body, encoding="utf-8")
-    path.chmod(0o600)
+    harden_private_file(path)
 
 
 def write_api_key_env_file(path: Path, api_key: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     body = f"XAI_API_KEY={_bash_single_quote(api_key)}\n"
     path.write_text(body, encoding="utf-8")
-    path.chmod(0o600)
+    harden_private_file(path)
 
 
 def access_token_needs_refresh(settings: Settings, *, now: float | None = None) -> bool:
@@ -130,4 +131,4 @@ def clear_oauth_env_tokens(path: Path) -> None:
         "# oauth session invalid — sign in again in SuperGrok for Zed\n",
         encoding="utf-8",
     )
-    path.chmod(0o600)
+    harden_private_file(path)

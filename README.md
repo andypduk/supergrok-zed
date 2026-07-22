@@ -16,7 +16,8 @@ It binds on `127.0.0.1:8787` by default, rewrites model **aliases** (e.g. `super
 
 CLI-only installs use **`api_key`** (default). OAuth sign-in is app-only in this version.
 
-**Prefer a menu bar UI on Mac?** See [Mac menu bar app](#mac-menu-bar-app) below.
+**Prefer a menu bar UI on Mac?** See [Mac menu bar app](#mac-menu-bar-app) below.  
+**Prefer a tray UI on Windows?** See [Windows tray app](#windows-tray-app) below.
 
 ## Install
 
@@ -176,6 +177,48 @@ Point Zed’s **OpenAI** provider at the connector. **Merge** these keys into th
 ### Coexistence with native xAI
 
 You can keep Zed’s built-in **`x_ai`** provider (e.g. `grok-4.3`, Grok Build) **and** use this connector via the OpenAI provider endpoint. The connector is an optional path for aliases, local logging, and multi-client use — it does not replace or remove native xAI setup.
+
+## Windows tray app
+
+Native **SuperGrok for Zed** system tray app under [`SuperGrokZedWindows/`](SuperGrokZedWindows/). It supports **Sign in with xAI** (SuperGrok / X Premium OAuth) or an **API key**, stores secrets in **Windows Credential Manager**, edits `%APPDATA%\SuperGrokZed\config.toml`, and starts/stops a **Task Scheduler** task that runs a **bundled** Python connector.
+
+### Prerequisites
+
+- **Windows 10/11**
+- [**uv**](https://github.com/astral-sh/uv)
+
+### Build and run (dev)
+
+```powershell
+cd SuperGrokZedWindows
+powershell -ExecutionPolicy Bypass -File scripts/run-dev.ps1
+```
+
+Optional: bundle a self-contained connector first:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/bundle-connector.ps1
+# → SuperGrokZedWindows/Resources/connector/
+```
+
+1. Tray icon → **Settings…** → **Account**.
+   - **Subscription (OAuth):** Sign in with xAI… → complete browser login.
+   - **API key:** paste your key from [console.x.ai](https://console.x.ai) → Save.
+2. Click **Start**. Status should become **Connected** once health succeeds.
+3. Verify: `curl http://127.0.0.1:8787/healthz` → `{"status":"ok"}`.
+
+### Paths (Windows)
+
+| Path | Purpose |
+|------|---------|
+| `%APPDATA%\SuperGrokZed\config.toml` | Host, port, aliases, timeouts, `auth_mode` |
+| `%APPDATA%\SuperGrokZed\env` | Active-mode secrets |
+| `%LOCALAPPDATA%\SuperGrokZed\Logs\` | Connector stdout/stderr |
+| Task Scheduler: `SuperGrokZedConnector` | Logon + restart-on-failure |
+
+**Quitting the tray app does not stop the connector.** Use **Stop** (or `supergrok-zed uninstall-windows-task`).
+
+See [`SuperGrokZedWindows/README.md`](SuperGrokZedWindows/README.md) for details.
 
 ## Mac menu bar app
 
@@ -341,6 +384,8 @@ pytest
 | `supergrok-zed init-config` | Write default `config.toml` if missing |
 | `supergrok-zed install-launchagent` | Install/load macOS LaunchAgent |
 | `supergrok-zed uninstall-launchagent` | Unload and remove LaunchAgent |
+| `supergrok-zed install-windows-task` | Install Windows Task Scheduler task |
+| `supergrok-zed uninstall-windows-task` | Remove Windows Task Scheduler task |
 
 ## Endpoints
 

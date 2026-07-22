@@ -15,6 +15,8 @@ venv/
 SuperGrokZedApp/SuperGrokZedApp/Resources/connector/
 SuperGrokZedApp/*.xcodeproj/xcuserdata/
 SuperGrokZedApp/*.xcworkspace/xcuserdata/
+SuperGrokZedWindows/Resources/connector/
+SuperGrokZedWindows/.venv/
 
 # Release / notarization artifacts
 SuperGrokZedApp/build/

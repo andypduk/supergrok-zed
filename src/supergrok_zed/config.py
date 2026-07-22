@@ -6,6 +6,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Mapping
 
+from supergrok_zed.envfile import merge_env_file_into
+from supergrok_zed.paths import (
+    default_config_path as _default_config_path,
+    default_env_file_path as _default_env_file_path,
+)
+
 DEFAULT_ALIASES: dict[str, str] = {
     "supergrok": "grok-4.5",
     "grok": "grok-4.5",
@@ -24,11 +30,11 @@ VALID_AUTH_MODES = frozenset({AUTH_MODE_API_KEY, AUTH_MODE_OAUTH})
 
 
 def default_config_path() -> Path:
-    return Path.home() / ".config" / "supergrok-zed" / "config.toml"
+    return _default_config_path()
 
 
 def default_env_file_path() -> Path:
-    return Path.home() / ".config" / "supergrok-zed" / "env"
+    return _default_env_file_path()
 
 
 @dataclass
@@ -144,6 +150,10 @@ def load_settings(
     settings.env_file_path = (
         Path(env_file_override) if env_file_override else default_env_file_path()
     )
+
+    # Merge env file for missing secrets (Windows Task Scheduler has no bash source).
+    # Process environment still wins when set.
+    env = merge_env_file_into(env, settings.env_file_path, only_missing=True)
 
     # Mode-isolated credentials: only load secrets for the active mode.
     if settings.auth_mode == AUTH_MODE_OAUTH:

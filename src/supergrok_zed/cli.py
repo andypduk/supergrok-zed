@@ -17,6 +17,7 @@ from supergrok_zed.config import (
     load_settings,
 )
 from supergrok_zed.logging_setup import configure_logging
+from supergrok_zed.paths import default_logs_dir, is_macos, is_windows
 
 # Matches python, python3, python3.12, python3.12.1, etc.
 _PYTHON_INTERPRETER_RE = re.compile(r"^python3?(\.\d+)*$")
@@ -128,6 +129,14 @@ def _render_launchagent_plist(exe: str, env_file: Path, logs: Path) -> str:
 
 
 def install_launchagent() -> None:
+    if not is_macos():
+        print(
+            "install-launchagent is only available on macOS. "
+            "On Windows use: supergrok-zed install-windows-task",
+            file=sys.stderr,
+        )
+        sys.exit(2)
+
     env_file = default_env_file_path()
     if not env_file.is_file():
         print(
@@ -136,7 +145,7 @@ def install_launchagent() -> None:
         )
         sys.exit(1)
 
-    logs = Path.home() / "Library" / "Logs" / "supergrok-zed"
+    logs = default_logs_dir()
     logs.mkdir(parents=True, exist_ok=True)
 
     exe = _resolve_executable()
@@ -144,20 +153,63 @@ def install_launchagent() -> None:
     dest = _plist_path()
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.exists():
-        subprocess.run(["launchctl", "bootout", f"gui/{os.getuid()}/{LAUNCH_AGENT_LABEL}"], check=False)
+        subprocess.run(
+            ["launchctl", "bootout", f"gui/{os.getuid()}/{LAUNCH_AGENT_LABEL}"],
+            check=False,
+        )
     dest.write_text(plist, encoding="utf-8")
     subprocess.run(["launchctl", "bootstrap", f"gui/{os.getuid()}", str(dest)], check=True)
     print(f"Installed LaunchAgent: {dest}")
 
 
 def uninstall_launchagent() -> None:
+    if not is_macos():
+        print(
+            "uninstall-launchagent is only available on macOS. "
+            "On Windows use: supergrok-zed uninstall-windows-task",
+            file=sys.stderr,
+        )
+        sys.exit(2)
+
     dest = _plist_path()
-    subprocess.run(["launchctl", "bootout", f"gui/{os.getuid()}/{LAUNCH_AGENT_LABEL}"], check=False)
+    subprocess.run(
+        ["launchctl", "bootout", f"gui/{os.getuid()}/{LAUNCH_AGENT_LABEL}"],
+        check=False,
+    )
     if dest.exists():
         dest.unlink()
         print(f"Removed {dest}")
     else:
         print("LaunchAgent not installed")
+
+
+def install_windows_task_cmd() -> None:
+    from supergrok_zed.windows_task import install_windows_task
+
+    if not is_windows():
+        print("install-windows-task is only available on Windows", file=sys.stderr)
+        sys.exit(2)
+    try:
+        dest = install_windows_task()
+    except FileNotFoundError as exc:
+        print(str(exc), file=sys.stderr)
+        sys.exit(1)
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        sys.exit(1)
+    print(f"Installed Windows task (XML: {dest})")
+
+
+def uninstall_windows_task_cmd() -> None:
+    from supergrok_zed.windows_task import uninstall_windows_task
+
+    if not is_windows():
+        print("uninstall-windows-task is only available on Windows", file=sys.stderr)
+        sys.exit(2)
+    if uninstall_windows_task():
+        print("Removed Windows task SuperGrokZedConnector")
+    else:
+        print("Windows task not installed (or already removed)")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -168,6 +220,8 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("init-config", help="Write default config.toml if missing")
     sub.add_parser("install-launchagent", help="Install macOS LaunchAgent")
     sub.add_parser("uninstall-launchagent", help="Remove macOS LaunchAgent")
+    sub.add_parser("install-windows-task", help="Install Windows Task Scheduler task")
+    sub.add_parser("uninstall-windows-task", help="Remove Windows Task Scheduler task")
 
     args = parser.parse_args(argv)
     if args.command == "serve":
@@ -178,6 +232,10 @@ def main(argv: list[str] | None = None) -> None:
         install_launchagent()
     elif args.command == "uninstall-launchagent":
         uninstall_launchagent()
+    elif args.command == "install-windows-task":
+        install_windows_task_cmd()
+    elif args.command == "uninstall-windows-task":
+        uninstall_windows_task_cmd()
     else:
         parser.error(f"Unknown command {args.command}")
 
