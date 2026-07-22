@@ -158,8 +158,11 @@ class SettingsWindow:
         )
 
     def _build_about(self) -> None:
+        from app import __version__ as app_version
+
         f = self.about
         ttk.Label(f, text="SuperGrok for Zed", font=("", 14, "bold")).pack(anchor="w")
+        ttk.Label(f, text=f"Version {app_version}").pack(anchor="w", pady=(2, 0))
         ttk.Label(f, text="Windows tray app for the local xAI / SuperGrok connector.").pack(
             anchor="w", pady=(4, 12)
         )

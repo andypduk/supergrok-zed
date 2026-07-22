@@ -4,15 +4,25 @@ System tray app that controls the local SuperGrok / xAI OpenAI-compatible connec
 
 It mirrors the [macOS menu bar app](../SuperGrokZedApp/): API key or OAuth sign-in, settings, Start/Stop, and a **Task Scheduler** task so the connector keeps running after you quit the tray app.
 
-## Prerequisites
+**Current release:** [v1.0.0](https://github.com/andypduk/supergrok-zed/releases/tag/v1.0.0)
+
+## Download (v1.0.0)
+
+1. Get **[`SuperGrok-for-Zed-1.0.0-windows-x64.zip`](https://github.com/andypduk/supergrok-zed/releases/tag/v1.0.0)** from GitHub Releases.
+2. Unzip anywhere.
+3. Run **`SuperGrok for Zed.exe`**.
+4. **Settings → Account** → API key or **Sign in with xAI…** → **Start**.
+5. Point Zed at `http://127.0.0.1:8787/v1` (see the [main README](../README.md#zed-setup)).
+
+No separate Python install is required for the packaged build.
+
+## Prerequisites (dev / build only)
 
 - Windows 10/11
 - [uv](https://github.com/astral-sh/uv)
 - Python 3.12+ (uv can install it) — only needed to *build*; the packaged exe is self-contained
 
-## Windows executable (recommended)
-
-Build a double-clickable tray app (onedir + zip) on Windows:
+## Windows executable (build from source)
 
 ```powershell
 cd SuperGrokZedWindows
@@ -28,9 +38,7 @@ Output:
 
 The build also bundles `Resources/connector/` (standalone CPython + connector package) next to the exe so Task Scheduler can run the proxy without a system Python install.
 
-CI: GitHub Actions workflow [`.github/workflows/windows-exe.yml`](../.github/workflows/windows-exe.yml) builds the same artifacts on `windows-latest` (download from the Actions run).
-
-Unzip anywhere and run **SuperGrok for Zed.exe**. Quitting the tray does **not** stop the connector — use **Stop** in the menu.
+CI: GitHub Actions workflow [`.github/workflows/windows-exe.yml`](../.github/workflows/windows-exe.yml) builds the same artifacts on `windows-latest`.
 
 ## Dev run (from source)
 

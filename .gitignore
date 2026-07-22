@@ -19,6 +19,7 @@ SuperGrokZedWindows/Resources/connector/
 SuperGrokZedWindows/.venv/
 SuperGrokZedWindows/build/
 SuperGrokZedWindows/dist/
+dist-release/
 
 # Release / notarization artifacts
 SuperGrokZedApp/build/

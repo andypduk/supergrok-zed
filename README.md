@@ -11,22 +11,33 @@ It binds on `127.0.0.1:8787` by default, rewrites model **aliases** (e.g. `super
 
 | Mode | How | Billing |
 |------|-----|---------|
-| **`oauth`** | Sign in with xAI in the [Mac menu bar app](#mac-menu-bar-app) (browser OAuth) | SuperGrok / X Premium **subscription** |
+| **`oauth`** | Sign in with xAI in the [Windows tray app](#windows-tray-app) or [Mac menu bar app](#mac-menu-bar-app) (browser OAuth) | SuperGrok / X Premium **subscription** |
 | **`api_key`** | `XAI_API_KEY` from [console.x.ai](https://console.x.ai) | **Pay-per-token** developer API |
 
 CLI-only installs use **`api_key`** (default). OAuth sign-in is app-only in this version.
 
-**Prefer a menu bar UI on Mac?** See [Mac menu bar app](#mac-menu-bar-app) below.  
-**Prefer a tray UI on Windows?** See [Windows tray app](#windows-tray-app) below.
+**Prefer a tray UI on Windows?** See [Windows tray app](#windows-tray-app) — download the **v1.0.0** exe from [Releases](https://github.com/andypduk/supergrok-zed/releases).  
+**Prefer a menu bar UI on Mac?** See [Mac menu bar app](#mac-menu-bar-app) below.
 
 ## Install
+
+### Windows (recommended)
+
+1. Download **`SuperGrok-for-Zed-1.0.0-windows-x64.zip`** from the [latest release](https://github.com/andypduk/supergrok-zed/releases/tag/v1.0.0).
+2. Unzip anywhere and run **`SuperGrok for Zed.exe`**.
+3. Open **Settings → Account**, add an API key or sign in with xAI, then click **Start**.
+4. Point Zed at `http://127.0.0.1:8787/v1` (see [Zed setup](#zed-setup)).
+
+Details: [`SuperGrokZedWindows/README.md`](SuperGrokZedWindows/README.md).
+
+### CLI (Python — all platforms)
 
 Requires **Python 3.12+** and [uv](https://github.com/astral-sh/uv).
 
 ```bash
 cd /path/to/supergrok-zed
 uv venv .venv
-source .venv/bin/activate
+source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
 uv pip install -e ".[dev]"
 ```
 
@@ -46,7 +57,7 @@ With `auth_mode = "api_key"` (default), `XAI_API_KEY` is **required** for chat p
 
 ### OAuth / SuperGrok subscription mode
 
-Set `auth_mode = "oauth"` in `config.toml` and sign in via **SuperGrok for Zed → Settings → Account → Sign in with xAI**. The app stores tokens in Keychain and writes:
+Set `auth_mode = "oauth"` in `config.toml` and sign in via **SuperGrok for Zed → Settings → Account → Sign in with xAI** (Windows tray or Mac menu bar app). The app stores tokens in **Windows Credential Manager** or **macOS Keychain** and writes:
 
 ```bash
 XAI_ACCESS_TOKEN=…
@@ -54,7 +65,7 @@ XAI_REFRESH_TOKEN=…
 XAI_TOKEN_EXPIRES_AT=…
 ```
 
-to `~/.config/supergrok-zed/env` (mode `0600`). The connector refreshes tokens automatically. CLI cannot start browser OAuth in this version.
+to the connector env file (`%APPDATA%\SuperGrokZed\env` on Windows, `~/.config/supergrok-zed/env` on macOS/Linux, mode `0600` where supported). The connector refreshes tokens automatically. CLI cannot start browser OAuth in this version.
 
 **Note:** SuperGrok subscription and developer API keys are **separate** billing. Some subscription tiers may return HTTP 403 on OAuth-backed API calls; fall back to API key mode if that happens.
 
@@ -76,7 +87,7 @@ supergrok-zed serve
 
 ### Optional config
 
-`~/.config/supergrok-zed/config.toml` (defaults shown):
+`~/.config/supergrok-zed/config.toml` on macOS/Linux, or `%APPDATA%\SuperGrokZed\config.toml` on Windows (defaults shown):
 
 ```toml
 host = "127.0.0.1"
@@ -182,9 +193,17 @@ You can keep Zed’s built-in **`x_ai`** provider (e.g. `grok-4.3`, Grok Build) 
 
 Native **SuperGrok for Zed** system tray app under [`SuperGrokZedWindows/`](SuperGrokZedWindows/). It supports **Sign in with xAI** (SuperGrok / X Premium OAuth) or an **API key**, stores secrets in **Windows Credential Manager**, edits `%APPDATA%\SuperGrokZed\config.toml`, and starts/stops a **Task Scheduler** task that runs a **bundled** Python connector.
 
-### Windows executable
+### Download (v1.0.0)
 
-On a Windows machine (or via the GitHub Actions workflow):
+Get the packaged Windows build from GitHub Releases:
+
+- **[SuperGrok-for-Zed-1.0.0-windows-x64.zip](https://github.com/andypduk/supergrok-zed/releases/tag/v1.0.0)**
+
+Unzip and run **`SuperGrok for Zed.exe`**. No separate Python install is required.
+
+### Build from source
+
+On a Windows machine (or via the [GitHub Actions workflow](.github/workflows/windows-exe.yml)):
 
 ```powershell
 cd SuperGrokZedWindows
@@ -193,7 +212,7 @@ powershell -ExecutionPolicy Bypass -File scripts/build-exe.ps1
 # → dist/SuperGrok-for-Zed-windows-x64.zip
 ```
 
-### Prerequisites
+### Prerequisites (dev / build)
 
 - **Windows 10/11**
 - [**uv**](https://github.com/astral-sh/uv) (build only; the packaged exe is self-contained)
@@ -374,7 +393,7 @@ A checked-in **reference** template lives at [`launchd/com.supergrok.zed.connect
 
 - **Localhost only** by default (`127.0.0.1`). Binding `0.0.0.0` / `::` is refused unless `SUPERGROK_ZED_ALLOW_REMOTE=1`.
 - No connector auth in MVP — anyone who can reach the bind address can use your upstream key. Keep it on loopback.
-- Do not commit `XAI_API_KEY`. Prefer `chmod 600` on `~/.config/supergrok-zed/env`.
+- Do not commit `XAI_API_KEY`. Prefer `chmod 600` on the env file (POSIX) or keep secrets in Credential Manager / Keychain via the apps.
 - `log_prompts` defaults to `false`; API keys are never logged.
 
 ## Tests
@@ -411,7 +430,26 @@ pytest
 See repository metadata / project policy as applicable.
 
 
-## Release (Developer ID + notarized DMG)
+## Release
+
+Published builds are attached to [GitHub Releases](https://github.com/andypduk/supergrok-zed/releases).
+
+### Windows — v1.0.0
+
+| Asset | Description |
+|-------|-------------|
+| [`SuperGrok-for-Zed-1.0.0-windows-x64.zip`](https://github.com/andypduk/supergrok-zed/releases/tag/v1.0.0) | Tray app exe + bundled Python connector |
+
+Build locally:
+
+```powershell
+cd SuperGrokZedWindows
+powershell -ExecutionPolicy Bypass -File scripts/build-exe.ps1
+```
+
+CI: [`.github/workflows/windows-exe.yml`](.github/workflows/windows-exe.yml) on `windows-latest`.
+
+### macOS — Developer ID + notarized DMG
 
 Prerequisites: Developer ID Application cert (team `9QT6FF55Y2`), `create-dmg`, and a notarytool keychain profile (e.g. `PandyGig`).
 

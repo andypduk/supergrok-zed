@@ -210,7 +210,8 @@ API key mode: no refresh logic.
 
 - Document that SuperGrok subscription ≠ API key billing.
 - Document dual mode and that only the active mode is used.
-- Document OAuth sign-in requires the menu bar app (v1).
+- Document OAuth sign-in requires the menu bar / tray app (v1).
+- Windows tray app + packaged exe ship as **v1.0.0** ([Releases](https://github.com/andypduk/supergrok-zed/releases/tag/v1.0.0)).
 - Document possible 403 on some subscription tiers and API key fallback.
 - Keep existing dummy Zed client key guidance.
 

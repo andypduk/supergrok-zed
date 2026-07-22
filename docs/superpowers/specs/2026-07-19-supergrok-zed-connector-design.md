@@ -59,7 +59,7 @@ https://api.x.ai/v1/...
 | Packaging | uv + `pyproject.toml` |
 | CLI entry | `supergrok-zed` |
 | Tests | pytest + httpx ASGI / respx (or httpx mock) |
-| Launch | CLI + optional macOS LaunchAgent |
+| Launch | CLI + optional macOS LaunchAgent / Windows Task Scheduler / tray apps |
 
 ## 5. Endpoints (MVP)
 
